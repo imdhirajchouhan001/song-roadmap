@@ -1,0 +1,8 @@
+.DS_Store
+.claude/
+.serena/
+__pycache__/
+*.pyc
+# Local only: this repository is public and holds the page, not the research or build files.
+build/
+research/
