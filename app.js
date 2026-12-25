@@ -90,6 +90,7 @@
     rows.push(["Do", esc(s.do)]);
     rows.push(["Why", esc(s.why) + evList(s.ev, ctx + ":" + s.id)]);
     rows.push(["Done when", esc(s.done)]);
+    if (s.link) rows.push(["Template", `<a class="link font-medium" href="${esc(s.link.url)}">${esc(s.link.t)}</a>`]);
     return `<dl class="kv text-[15px]">${rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join("")}</dl>`;
   }
 
