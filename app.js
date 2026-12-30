@@ -806,7 +806,11 @@
       <span class="block truncate text-sm font-semibold">${esc(x.name)}</span><span class="block truncate text-xs tabular-nums text-dim">${mmss(x.time)}</span></div>`).join("");
     const lanes = s.tracks.map((t, r) => {
       const f = FAM[t.family] || FAM.melodic, o = picked(s, t), out = isOut(o), nm = o ? (out ? (t.role || t.name) : o.n) : t.name;
-      return `<div class="sticky left-0 z-10 flex min-w-0 flex-col justify-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium leading-tight" style="grid-column:1;grid-row:${r + 2}" data-tip="${esc((t.role ? t.role + ": " : "") + nm + (out ? " (left out)" : ""))}"><span class="truncate${out ? " text-dim line-through" : ""}">${esc(t.role || t.name)}</span>${o && !out ? `<span class="truncate text-[11px] font-normal text-dim">${esc(o.n)}</span>` : ""}${out ? '<span class="text-[11px] font-normal text-dim">Left out</span>' : ""}</div>
+      const cell = o
+        ? `<label class="truncate text-[11px] font-normal text-dim" for="cp-${full ? "f-" : ""}${esc(t.id)}">${esc(t.role || t.name)}</label>
+           <select id="cp-${full ? "f-" : ""}${esc(t.id)}" class="-ml-1 w-full min-w-0 cursor-pointer truncate rounded border border-line bg-panel py-0.5 pl-1 pr-5 text-[13px] font-medium${out ? " text-dim" : ""}" data-chg="pick" data-k="${esc(pickKey(s, t))}" data-fk="cp-${full ? "f-" : ""}${esc(t.id)}" aria-label="${esc((t.role || t.name) + ": choose a sound")}">${t.options.map((x, i) => `<option value="${i}"${x === o ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>`
+        : `<span class="truncate">${esc(t.name)}</span>`;
+      return `<div class="sticky left-0 z-10 flex min-w-0 flex-col justify-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium leading-tight" style="grid-column:1;grid-row:${r + 2}">${cell}</div>
         <div class="border-t border-line" style="grid-column:2/-1;grid-row:${r + 2}"></div>
         ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1.5 ${out ? "opacity-25 " : ""}${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(nm + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[13px] leading-5">${g.len * W >= 50 ? hi(g.label) : ""}</span></div>`).join("")}`;
     }).join("");
@@ -814,10 +818,10 @@
       <div class="border-t border-line" style="grid-column:2/-1;grid-row:${rows}"></div>
       ${s.sections.map(x => `<div class="z-[1] flex items-end gap-1 px-1 pb-1" style="${col(x.start, x.bars)};grid-row:${rows}" data-tip="${esc(x.name + ": energy " + x.energy + " of 10")}"><span class="block w-full rounded-sm bg-series" style="height:${x.energy * 3}px"></span><span class="text-xs tabular-nums leading-none text-dim">${x.energy}</span></div>`).join("")}`;
     const fams = [...new Set(s.tracks.map(t => t.family))].filter(k => FAM[k]);
-    return `${full ? "" : `<div class="mt-4 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-dim">Swipe sideways to see the whole song.</p>
+    return `${full ? "" : `<div class="mt-4 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-dim">Tap a part’s name to swap its sound. Swipe sideways to see the whole song.</p>
         <button type="button" class="btn-ghost" data-act="full" data-fk="full">Open full screen</button></div>`}
       <div class="card ${full ? "" : "mt-3 "}overflow-x-auto" tabindex="0" role="group" aria-label="Arrangement map. It scrolls sideways. The same plan is in the section list.">
-        <div class="grid" style="grid-template-columns:${full ? "9.5rem" : "8rem"} repeat(${N},${W}px);grid-template-rows:auto repeat(${s.tracks.length},${full ? "3rem" : "2.5rem"}) 3rem;min-width:max-content">
+        <div class="grid" style="grid-template-columns:${full ? "13rem" : "10.5rem"} repeat(${N},${W}px);grid-template-rows:auto repeat(${s.tracks.length},3.25rem) 3rem;min-width:max-content">
           <div class="sticky left-0 z-10 flex items-end border-r border-line bg-panel px-2 pb-1.5 text-[11px] text-dim" style="grid-column:1;grid-row:1">${N} bars</div>
           ${stripes}${heads}${lanes}${energy}
         </div>
