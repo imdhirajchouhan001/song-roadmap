@@ -20,7 +20,7 @@
 
   // ---- saved state (this browser only) and view state ----------------------------------------
   const KEY = "song-roadmap-v1";
-  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {} };
+  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {}, kind: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
     if (saved.done && typeof saved.done === "object") state.done = saved.done;
@@ -28,6 +28,7 @@
     state.songs = Number(saved.songs) || 0;
     if (saved.seed && typeof saved.seed === "object") state.seed = saved.seed;
     if (saved.pick && typeof saved.pick === "object") state.pick = saved.pick;
+    if (saved.kind && typeof saved.kind === "object") state.kind = saved.kind;
   } catch (e) { /* storage is blocked or holds bad data: start empty */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
 
@@ -722,7 +723,7 @@
   const STG = P.phases.filter(p => p.n !== null);
   const ST = { done: "Done", partial: "Part done", early: "Early draft", missing: "Not started" };
   const FAM = {
-    vocal: ["border-g1/60 bg-g1/25", "border-g1/50 bg-g1/10", "Voice"], guitar: ["border-g2/60 bg-g2/25", "border-g2/50 bg-g2/10", "Guitar"],
+    vocal: ["border-g1/60 bg-g1/25", "border-g1/50 bg-g1/10", "Voice"], guitar: ["border-g2/60 bg-g2/25", "border-g2/50 bg-g2/10", "Main instrument"],
     melodic: ["border-g3/60 bg-g3/25", "border-g3/50 bg-g3/10", "Melody"], low: ["border-g5/60 bg-g5/25", "border-g5/50 bg-g5/10", "Bass"],
     drums: ["border-g4/60 bg-g4/25", "border-g4/50 bg-g4/10", "Percussion"],
   };
@@ -784,6 +785,35 @@
     return t.options[i] || t.options[0];
   }
   const isOut = o => !!o && /^leave it out/i.test(o.n);
+  // song type: one choice sets the sound of every part; a part can still be changed after
+  function curType(s) {
+    const id = state.kind[s.slug];
+    return id === "custom" ? null : (s.types || []).find(x => x.id === id) || (id ? null : (s.types || [])[0]) || null;
+  }
+  function setType(s, id) {
+    const ty = (s.types || []).find(x => x.id === id);
+    if (!ty) return;
+    s.tracks.forEach(t => {
+      const want = ty.picks && ty.picks[t.id];
+      if (!want || !t.options) return;
+      const i = t.options.findIndex(o => o.n === want || (/^leave it out/i.test(want) && isOut(o)));
+      if (i >= 0) state.pick[pickKey(s, t)] = i;
+    });
+    state.kind[s.slug] = id;
+    save();
+  }
+  function typePicker(s) {
+    if (!(s.types || []).length) return "";
+    const ty = curType(s);
+    return `<div class="rounded-xl border border-line bg-panel2/50 p-4">
+      <div class="grid gap-2 md:grid-cols-[9rem_minmax(0,17rem)_minmax(0,1fr)] md:items-center md:gap-4">
+        <label class="font-semibold" for="song-type">Song type</label>
+        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${ty ? "" : '<option value="custom" selected>Your own mix</option>'}${s.types.map(x => `<option value="${esc(x.id)}"${x === ty ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+        <p class="text-sm text-dim">Pick a type and every part below changes to match. You can still swap single parts after.</p></div>
+      ${ty ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${ty.songs.map(x => `${esc(x[0])} <span class="text-dim">by ${esc(x[1])}</span>`).join(SEP)}</dd></div>
+        <div><dt>They use</dt><dd>${esc(ty.sound)}</dd></div><div><dt>Your song</dt><dd>${esc(ty.fit)}</dd></div></dl>` : `<p class="mt-3 text-sm text-dim">You changed single parts, so this is your own mix. Pick a type to start again from it.</p>`}
+    </div>`;
+  }
   function soundPicker(s) {
     const parts = s.tracks.filter(t => t.options && t.options.length);
     if (!parts.length) return "";
@@ -877,9 +907,10 @@
     const steps = s.next || [], left = steps.filter(n => !nextDone(n)), nx = left[0], ps = nx ? pathStep(nx.step) : null;
     const toFill = (s.brief || []).filter(r => /^to fill/i.test(r[1])).length;
     const allK = "sg:" + s.slug + ":steps", allOpen = ui.open.has(allK);
-    const mapBody = () => `<ul class="flex flex-wrap gap-2">${checks.map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
+    const mapBody = () => `${typePicker(s)}<ul class="mt-4 flex flex-wrap gap-2">${checks.map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
       ${songMap(s)}
       ${soundPicker(s)}
+      ${s.types_note ? myView(s.types_note, "mt-3") : ""}
       ${more(s, "sections", "Section by section", () => songSections(s))}
       ${(s.basis || []).length ? more(s, "basis", "Where this arrangement comes from", () => `<ul class="mt-3 divide-y divide-line rounded-xl border border-line">${s.basis.map(b => `<li class="grid gap-1 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-4"><span class="text-[15px] leading-relaxed">${esc(b.t)}</span><span class="text-sm text-dim">${b.to ? siteLink(b.to, b.src) : esc(b.src || "")}</span></li>`).join("")}</ul>${s.basis_note ? myView(s.basis_note, "mt-3") : ""}`) : ""}
       ${(s.notes || []).length ? more(s, "notes", plural(s.notes.length, "production note"), () => `<ul class="mt-3 grid gap-3 sm:grid-cols-2">${s.notes.map(n => `<li class="rounded-xl border border-line p-4"><h4 class="font-medium">${esc(n.title)}</h4><p class="mt-1.5 text-sm leading-relaxed text-dim">${esc(n.text)}</p></li>`).join("")}</ul>`) : ""}`;
@@ -1051,7 +1082,8 @@
   };
   const CHG = {
     done: el => setDone(el.dataset.id, el.checked),
-    pick: el => { state.pick[el.dataset.k] = Number(el.value) || 0; save(); render(); },
+    pick: el => { state.pick[el.dataset.k] = Number(el.value) || 0; state.kind[el.dataset.k.split(":")[0]] = "custom"; save(); render(); },
+    kind: el => { const s = MY.find(x => x.slug === el.dataset.song); if (s) setType(s, el.value); render(); },
     fstart: el => { ui.fStart = el.value; renderSongs(); },
     fspread: el => { ui.fSpread = el.value; renderSongs(); },
     topic: el => { ui.topic = el.value; render(); },

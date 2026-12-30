@@ -261,21 +261,21 @@ window.SR_MY_SONGS = [
      },
      {
       "section": "v1",
-      "label": "Picking pattern",
+      "label": "Gentle pattern",
       "start": 3,
       "len": 12,
       "soft": false
      },
      {
       "section": "brk",
-      "label": "Picking",
+      "label": "Gentle",
       "start": 23,
       "len": 2,
       "soft": false
      },
      {
       "section": "v2",
-      "label": "Picking pattern",
+      "label": "Gentle pattern",
       "start": 25,
       "len": 12,
       "soft": false
@@ -320,6 +320,11 @@ window.SR_MY_SONGS = [
       "n": "Plucked synth",
       "where": "Library › Synthesizer, search “pluck”.",
       "why": "Keeps the picking pattern but sounds current."
+     },
+     {
+      "n": "Harmonium",
+      "where": "Search the Library and the Loop browser. I could not confirm it ships with Logic.",
+      "why": "The ghazal sound; breathes with the voice."
      }
     ]
    },
@@ -329,28 +334,28 @@ window.SR_MY_SONGS = [
     "regions": [
      {
       "section": "h1",
-      "label": "Strummed",
+      "label": "Full chords",
       "start": 15,
       "len": 8,
       "soft": false
      },
      {
       "section": "h2",
-      "label": "Strummed",
+      "label": "Full chords",
       "start": 37,
       "len": 8,
       "soft": false
      },
      {
       "section": "brg",
-      "label": "Single strums",
+      "label": "Single chords",
       "soft": true,
       "start": 45,
       "len": 8
      },
      {
       "section": "h3",
-      "label": "Strummed, full",
+      "label": "Full chords, louder",
       "start": 53,
       "len": 16,
       "soft": false
@@ -378,6 +383,11 @@ window.SR_MY_SONGS = [
       "n": "Muted electric guitar",
       "where": "Record it, or Library › Guitar.",
       "why": "Adds rhythm without adding drums."
+     },
+     {
+      "n": "Harmonium, fuller chords",
+      "where": "Search the Library and the Loop browser. I could not confirm it ships with Logic.",
+      "why": "Keeps the ghazal colour in the hook."
      }
     ]
    },
@@ -460,6 +470,11 @@ window.SR_MY_SONGS = [
       "n": "Flute",
       "where": "Library › Orchestral.",
       "why": "The earlier plan. You said it is not your sound."
+     },
+     {
+      "n": "Tumbi-style riff",
+      "where": "Search the Library and the Loop browser. I could not confirm it ships with Logic.",
+      "why": "The one-string Punjabi riff behind many party songs."
      },
      {
       "n": "Leave it out",
@@ -613,7 +628,7 @@ window.SR_MY_SONGS = [
     "regions": [
      {
       "section": "v2",
-      "label": "Shaker, soft kick",
+      "label": "Light",
       "soft": true,
       "start": 25,
       "len": 12
@@ -673,6 +688,21 @@ window.SR_MY_SONGS = [
       "n": "Finger snaps and claps",
       "where": "Record it yourself.",
       "why": "Tiny, human, and very Reels-friendly."
+     },
+     {
+      "n": "One soft kick, half-time",
+      "where": "Library › Electronic Drum Kit, or Drum Machine Designer.",
+      "why": "Slow and spacious; the late-night pop pulse."
+     },
+     {
+      "n": "808 kick, snare and hi-hats",
+      "where": "Library › Electronic Drum Kit, or Drum Machine Designer.",
+      "why": "The hip-hop beat under melodic rap."
+     },
+     {
+      "n": "Dhol and claps",
+      "where": "Loop browser: search “dhol”. I could not confirm it ships with Logic.",
+      "why": "A crowd rhythm for a party song."
      },
      {
       "n": "Leave it out",
@@ -890,6 +920,179 @@ window.SR_MY_SONGS = [
    }
   ],
   "ideas_note": "These are my ideas, not rules from the roadmap. Try any of them on the demo and keep what gives you a feeling.",
+  "types": [
+   {
+    "id": "acoustic",
+    "name": "Acoustic love song",
+    "songs": [
+     [
+      "Baarishein",
+      "Anuv Jain"
+     ],
+     [
+      "Budapest",
+      "George Ezra"
+     ],
+     [
+      "Hurt (cover)",
+      "Johnny Cash"
+     ]
+    ],
+    "sound": "One guitar, one soft pad or strings, light percussion from verse 2.",
+    "fit": "Fits this song as written.",
+    "picks": {
+     "harmony": "Harmony a third above, on line endings",
+     "picked": "Acoustic guitar, steel strings",
+     "strum": "The same guitar, strummed",
+     "answer": "Clean electric guitar",
+     "pad": "Warm synth pad",
+     "bass": "Electric bass, played with fingers",
+     "perc": "Shaker and soft kick"
+    }
+   },
+   {
+    "id": "bare",
+    "name": "Stripped: voice and one guitar",
+    "songs": [
+     [
+      "Hurt (cover)",
+      "Johnny Cash"
+     ],
+     [
+      "Baarishein",
+      "Anuv Jain"
+     ]
+    ],
+    "sound": "Your voice and one guitar. Nothing else until you miss it.",
+    "fit": "Fits this song as written. It shows your pitch the most, so settle the key first.",
+    "picks": {
+     "harmony": "Leave it out",
+     "picked": "Acoustic guitar, steel strings",
+     "strum": "The same guitar, strummed",
+     "answer": "Your own voice, hummed or “ooh”",
+     "pad": "Leave it out",
+     "bass": "Leave it out",
+     "perc": "Leave it out"
+    }
+   },
+   {
+    "id": "night",
+    "name": "Late-night pop",
+    "songs": [
+     [
+      "Excuses",
+      "AP Dhillon"
+     ],
+     [
+      "Do I Wanna Know?",
+      "Arctic Monkeys"
+     ],
+     [
+      "when the party's over",
+      "Billie Eilish"
+     ]
+    ],
+    "sound": "One kick, sub bass and one keys or guitar loop. Leave space.",
+    "fit": "Fits the words and tune. Works best slower, at 75 to 95 BPM.",
+    "picks": {
+     "harmony": "Double the lead: a second take of the same notes",
+     "picked": "Electric piano",
+     "strum": "Electric piano chords",
+     "answer": "Chopped piece of your own hook",
+     "pad": "Warm synth pad",
+     "bass": "Sub bass",
+     "perc": "One soft kick, half-time"
+    }
+   },
+   {
+    "id": "ghazal",
+    "name": "Modern ghazal",
+    "songs": [
+     [
+      "Hoshwalon Ko Khabar Kya",
+      "Jagjit Singh"
+     ],
+     [
+      "Hallelujah",
+      "Leonard Cohen"
+     ],
+     [
+      "Kun Faya Kun",
+      "A.R. Rahman"
+     ]
+    ],
+    "sound": "Guitar or harmonium, plus one modern sound: sub bass, a pad or a soft 808.",
+    "fit": "The repeated line endings suit it. Needs a slower tempo, 60 to 80 BPM.",
+    "picks": {
+     "harmony": "Leave it out",
+     "picked": "Harmonium",
+     "strum": "Harmonium, fuller chords",
+     "answer": "Sarangi, harmonium or sitar",
+     "pad": "One held note on Sa, like a tanpura",
+     "bass": "Sub bass",
+     "perc": "Tabla"
+    }
+   },
+   {
+    "id": "rap",
+    "name": "Melodic rap",
+    "songs": [
+     [
+      "Softly",
+      "Karan Aujla and Ikky"
+     ],
+     [
+      "Started From the Bottom",
+      "Drake"
+     ],
+     [
+      "HUMBLE.",
+      "Kendrick Lamar"
+     ]
+    ],
+    "sound": "Boom bap or 808 drums and one melodic loop. Change the beat under verse 2.",
+    "fit": "A different song: keep the sung hook, but the verses would need to be rewritten as rap.",
+    "picks": {
+     "harmony": "Double the lead: a second take of the same notes",
+     "picked": "Piano, broken chords",
+     "strum": "Piano chords",
+     "answer": "Soft synth lead",
+     "pad": "Leave it out",
+     "bass": "Sub bass",
+     "perc": "808 kick, snare and hi-hats"
+    }
+   },
+   {
+    "id": "party",
+    "name": "Desi party song",
+    "songs": [
+     [
+      "Brown Rang",
+      "Yo Yo Honey Singh"
+     ],
+     [
+      "Despacito",
+      "Luis Fonsi and Daddy Yankee"
+     ],
+     [
+      "Uptown Funk",
+      "Mark Ronson ft. Bruno Mars"
+     ]
+    ],
+    "sound": "A dhol or tumbi style rhythm with 808 and claps. One folk-style riff.",
+    "fit": "A different song: this soft, dreamy lyric would fight a party beat.",
+    "picks": {
+     "harmony": "Double the lead: a second take of the same notes",
+     "picked": "Plucked synth",
+     "strum": "Muted electric guitar",
+     "answer": "Tumbi-style riff",
+     "pad": "Leave it out",
+     "bass": "Sub bass",
+     "perc": "Dhol and claps"
+    }
+   }
+  ],
+  "types_note": "The song types, their example songs and their sound recipes come from the five lanes in your Plan tab; “Stripped” is my addition. Which sound goes on which part is my choice.",
   "total_bars": 70,
   "bar_seconds": 2.376237623762376,
   "length_seconds": 166.33663366336634,
