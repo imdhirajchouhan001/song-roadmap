@@ -921,6 +921,24 @@ window.SR_MY_SONGS = [
   ],
   "ideas_note": "These are my ideas, not rules from the roadmap. Try any of them on the demo and keep what gives you a feeling.",
   "genre": "acoustic-pop",
+  "fits": [
+   {
+    "id": "indie-hindi",
+    "why": "Soft Hindi words, one guitar, voice up close. 101 BPM is inside its range."
+   },
+   {
+    "id": "acoustic-pop",
+    "why": "The same song with a light band: bass, soft percussion and a pad."
+   },
+   {
+    "id": "singer-songwriter",
+    "why": "Voice and one instrument. The words lead."
+   },
+   {
+    "id": "bollywood-romantic",
+    "why": "A bigger, more filmi version with strings. It usually runs a little slower than 101 BPM."
+   }
+  ],
   "total_bars": 70,
   "bar_seconds": 2.376237623762376,
   "length_seconds": 166.33663366336634,

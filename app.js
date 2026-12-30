@@ -20,7 +20,7 @@
 
   // ---- saved state (this browser only) and view state ----------------------------------------
   const KEY = "song-roadmap-v1";
-  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {}, kind: {} };
+  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {}, kind: {}, gen: { edits: {}, added: [] } };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
     if (saved.done && typeof saved.done === "object") state.done = saved.done;
@@ -29,6 +29,7 @@
     if (saved.seed && typeof saved.seed === "object") state.seed = saved.seed;
     if (saved.pick && typeof saved.pick === "object") state.pick = saved.pick;
     if (saved.kind && typeof saved.kind === "object") state.kind = saved.kind;
+    if (saved.gen && typeof saved.gen === "object") state.gen = { edits: saved.gen.edits && typeof saved.gen.edits === "object" ? saved.gen.edits : {}, added: Array.isArray(saved.gen.added) ? saved.gen.added : [] };
   } catch (e) { /* storage is blocked or holds bad data: start empty */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
 
@@ -756,6 +757,7 @@
       ${GEN.genres.length ? `<section id="genres" class="mt-12" aria-labelledby="gen-h">
         <h2 id="gen-h" class="h2">Song types</h2>
         <p class="sub">${GEN.genres.length} types in ${GEN.families.length} families, each with what it usually uses, songs to hear it in and the Logic Pro genre button that matches. Use them in any song's arrangement map.</p>
+        <p class="mt-3"><a class="btn" href="#songs/types">See all ${GEN.genres.length} on one page</a></p>
         <div class="mt-3 space-y-2">${GEN.families.map(f => { const k = "gf:" + f.id, open = ui.open.has(k), list = GEN.genres.filter(x => x.fam === f.id);
           return `<div class="card"><button type="button" class="flex w-full items-center gap-3 p-4 text-left sm:px-5" data-act="tog" data-k="${k}" data-fk="${k}" aria-expanded="${open}"><span class="min-w-0 flex-1"><span class="block font-semibold">${esc(f.name)}</span><span class="block text-sm text-dim">${esc(list.map(x => x.name).join(", "))}</span></span>${I.chev(open)}</button>
             ${open ? `<ul class="divide-y divide-line border-t border-line">${list.map(x => `<li class="grid gap-1 p-4 sm:px-5 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"><div><p class="font-medium">${esc(x.name)}</p><p class="text-xs tabular-nums text-dim">${x.bpm[0]} to ${x.bpm[1]} BPM</p></div>
@@ -788,7 +790,21 @@
 
   // sound picker: each part offers choices; the pick is saved in this browser
   const pickKey = (s, t) => s.slug + ":" + t.id;
-  const GEN = window.SR_GENRES || { families: [], genres: [], roles: {} };
+  // The genre library, with this browser's own edits and added types laid over the shipped list.
+  const GEN0 = window.SR_GENRES || { families: [], genres: [], roles: {} };
+  const GEN = Object.assign({}, GEN0);
+  function buildGen() {
+    const fix = x => ({ id: String(x.id), fam: String(x.fam || "mine"), name: String(x.name || "My type"), use: String(x.use || ""), logic: String(x.logic || ""),
+      bpm: [Number(x.bpm && x.bpm[0]) || 60, Number(x.bpm && x.bpm[1]) || 120],
+      songs: (Array.isArray(x.songs) ? x.songs : []).filter(y => Array.isArray(y) && y[0]).map(y => [String(y[0]), String(y[1] || "")]),
+      parts: Object.fromEntries(Object.keys(GEN0.roles).map(k => [k, x.parts && x.parts[k] ? String(x.parts[k]) : null])) });
+    const mine = state.gen.added.map(x => Object.assign(fix(x), { fam: "mine", mine: true }));
+    GEN.genres = GEN0.genres.map(g => (state.gen.edits[g.id] ? Object.assign(fix(Object.assign({}, g, state.gen.edits[g.id])), { fam: g.fam, edited: true }) : g)).concat(mine);
+    GEN.families = GEN0.families.concat(mine.length ? [{ id: "mine", name: "My own types" }] : []);
+  }
+  buildGen();
+  // song types a song's folder marks as a good fit: { genre id: [song title, why] }
+  const fitsOf = id => MY.filter(s => (s.fits || []).some(f => f.id === id)).map(s => [s.title, s.fits.find(f => f.id === id).why || ""]);
   function optsOf(s, t) {
     if (!t.options || !t.options.length) return null;
     const v = state.pick[pickKey(s, t)];
@@ -829,8 +845,8 @@
     return `<div class="rounded-xl border border-line bg-panel2/50 p-4">
       <div class="grid gap-2 md:grid-cols-[9rem_minmax(0,17rem)_minmax(0,1fr)] md:items-center md:gap-4">
         <label class="font-semibold" for="song-type">Song type</label>
-        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${g ? "" : '<option value="custom" selected>Your own mix</option>'}${GEN.families.map(f => `<optgroup label="${esc(f.name)}">${GEN.genres.filter(x => x.fam === f.id).map(x => `<option value="${esc(x.id)}"${x === g ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select>
-        <p class="text-sm text-dim">${GEN.genres.length} types in ${GEN.families.length} families. Pick one and every part below changes to match.</p></div>
+        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${g ? "" : '<option value="custom" selected>Your own mix</option>'}${(s.fits || []).length ? `<optgroup label="Fits this song">${s.fits.map(f => GEN.genres.find(x => x.id === f.id)).filter(Boolean).map(x => `<option value="${esc(x.id)}"${x === g ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>` : ""}${GEN.families.map(f => `<optgroup label="${esc(f.name)}">${GEN.genres.filter(x => x.fam === f.id).map(x => `<option value="${esc(x.id)}"${x === g && !(s.fits || []).some(f => f.id === x.id) ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <p class="text-sm text-dim">${GEN.genres.length} types in ${GEN.families.length} families. Pick one and every part below changes to match. <a class="link" href="#songs/types">See them all on one page</a>.</p></div>
       ${g ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${genreSongs(g)}</dd></div>
         <div><dt>They use</dt><dd>${esc(g.use)}</dd></div>
         <div><dt>Tempo</dt><dd>Usually ${g.bpm[0]} to ${g.bpm[1]} BPM. ${off ? `<span class="pill pill-gate align-middle">Your song is at ${esc(s.bpm)} BPM</span>` : `Your song, at ${esc(s.bpm)} BPM, sits inside that.`}</dd></div>
@@ -973,6 +989,64 @@
       </div>`;
   }
 
+  // every song type on one page, with a search box
+  function genreList() {
+    const q = (ui.gq || "").trim().toLowerCase(), fam = ui.gfam || "";
+    if (ui.gedit && !GEN.genres.some(x => x.id === ui.gedit)) ui.gedit = "";
+    const hit = x => (fam === "fits" ? fitsOf(x.id).length : !fam || x.fam === fam) && (!q || [x.name, x.use, x.logic].concat(x.songs.map(y => y.join(" ")), Object.values(x.parts)).join(" ").toLowerCase().includes(q));
+    const shown = GEN.genres.filter(hit);
+    if (!shown.length) return `<p class="card mt-4 p-5 text-dim">No song type matches. Try a shorter word.</p>`;
+    return `<p class="mt-4 text-sm text-dim" aria-live="polite">${plural(shown.length, "type")} shown</p>` + GEN.families.map(f => {
+      const list = shown.filter(x => x.fam === f.id);
+      if (!list.length) return "";
+      return `<h2 class="h2 mt-8">${esc(f.name)} <span class="text-sm font-normal text-dim">${list.length}</span></h2>
+        <ul class="card mt-3 divide-y divide-line">${list.map(x => (ui.gedit === x.id ? genreForm(x) : `<li id="type-${esc(x.id)}" class="grid gap-3 p-4 sm:px-5 lg:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-5">
+          <div><p class="font-semibold">${esc(x.name)}${x.edited ? ' <span class="pill pill-mine align-middle">Edited</span>' : ""}</p><p class="text-xs tabular-nums text-dim">${x.bpm[0]} to ${x.bpm[1]} BPM</p><p class="mt-1 text-xs text-dim">${esc(logicLine(x))}</p>
+            ${fitsOf(x.id).map(f => `<p class="take mt-2 !py-1.5 text-xs leading-snug"><span class="inline-flex items-center gap-1 font-semibold text-good">${I.check}Fits ${esc(f[0])}</span>${f[1] ? `<span class="mt-0.5 block">${esc(f[1])}</span>` : ""}</p>`).join("")}
+            <button type="button" class="btn-mini mt-2" data-act="gedit" data-id="${esc(x.id)}" data-fk="ge-${esc(x.id)}">Edit</button></div>
+          <div class="min-w-0"><p class="eyebrow">They use</p><p class="mt-0.5 text-[15px] leading-relaxed">${esc(x.use)}</p>
+            <dl class="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">${Object.keys(GEN.roles).map(k => `<dt class="text-dim">${esc(GEN.roles[k])}</dt><dd class="${x.parts[k] ? "" : "text-dim"}">${esc(x.parts[k] || "Left out")}</dd>`).join("")}</dl></div>
+          <div class="min-w-0"><p class="eyebrow">Songs to hear it in</p><ul class="mt-0.5 space-y-1 text-[15px] leading-snug">${x.songs.map((y, i) => `<li>${esc(y[0])} <span class="text-dim">by ${esc(y[1])}</span>${i ? "" : ' <span class="pill align-middle">Best known</span>'}</li>`).join("")}</ul></div>
+        </li>`)).join("")}</ul>`;
+    }).join("");
+  }
+  function genreForm(x) {
+    const f = (id, label, val, extra) => `<div class="min-w-0"><label class="eyebrow block" for="gf-${id}">${label}</label><input id="gf-${id}" name="${id}" class="field mt-1" value="${esc(val == null ? "" : val)}"${extra || ""}></div>`;
+    return `<li id="type-${esc(x.id)}" class="p-4 sm:px-5"><form data-form="gedit" data-id="${esc(x.id)}" class="space-y-4">
+      <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_6rem_6rem]">${f("name", "Name", x.name, ' required data-fk="gf-name"')}${f("lo", "BPM from", x.bpm[0], ' type="number" min="30" max="300"')}${f("hi", "BPM to", x.bpm[1], ' type="number" min="30" max="300"')}</div>
+      ${f("use", "They use", x.use)}
+      <fieldset><legend class="font-semibold">Sound for each part</legend><p class="text-xs text-dim">Leave a box empty to leave that part out.</p>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">${Object.keys(GEN.roles).map(k => f("p-" + k, esc(GEN.roles[k]), x.parts[k])).join("")}</div></fieldset>
+      <div><label class="eyebrow block" for="gf-songs">Songs to hear it in</label><p class="text-xs text-dim">One per line, as: Song - Artist. Put the best-known one first.</p>
+        <textarea id="gf-songs" name="songs" rows="5" class="field mt-1 h-auto py-2">${esc(x.songs.map(y => y[0] + " - " + y[1]).join("\n"))}</textarea></div>
+      ${f("logic", "Logic Pro genre button", x.logic)}
+      <div class="flex flex-wrap gap-2"><button class="btn" type="submit">Save</button><button type="button" class="btn-ghost" data-act="gcancel">Cancel</button>
+        ${x.edited ? `<button type="button" class="btn-ghost sm:ml-auto" data-act="greset" data-id="${esc(x.id)}">Back to the original</button>` : ""}${x.mine ? `<button type="button" class="btn-ghost sm:ml-auto" data-act="gdelete" data-id="${esc(x.id)}">Delete this type</button>` : ""}</div>
+    </form></li>`;
+  }
+  function saveGenre(form) {
+    const id = form.dataset.id, v = n => (form.elements[n] ? form.elements[n].value.trim() : "");
+    const lo = Math.min(Number(v("lo")) || 60, Number(v("hi")) || 120), hi = Math.max(Number(v("lo")) || 60, Number(v("hi")) || 120);
+    const rec = { name: v("name") || "My type", bpm: [lo, hi], use: v("use"), logic: v("logic"),
+      parts: Object.fromEntries(Object.keys(GEN.roles).map(k => [k, v("p-" + k) || null])),
+      songs: v("songs").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const i = l.lastIndexOf(" - "); return i < 0 ? [l, ""] : [l.slice(0, i).trim(), l.slice(i + 3).trim()]; }) };
+    const own = state.gen.added.find(x => x.id === id);
+    if (own) Object.assign(own, rec); else state.gen.edits[id] = rec;
+    ui.gedit = "";
+    save(); buildGen(); render();
+  }
+  function genresPage() {
+    return `<p class="text-sm"><a class="link" href="#songs">My songs</a> <span class="text-dim" aria-hidden="true">›</span> <span class="text-dim">Song types</span></p>
+      <h1 class="h1 mt-2">All song types</h1>
+      <p class="lede">${GEN.genres.length} types in ${GEN.families.length} families on one page: what each uses, the sound for every part, songs to hear it in and the Logic Pro button.</p>
+      <div class="mt-5"><label class="sr-only" for="gq">Search song types</label><input id="gq" type="search" class="field max-w-md" placeholder="Search a type, song, artist or instrument" data-inp="gq" data-fk="gq" value="${esc(ui.gq || "")}"></div>
+      <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Family"><button type="button" class="chip" data-act="gfam" data-id="" data-fk="gfam-all" aria-pressed="${!ui.gfam}">All</button>${MY.some(s => (s.fits || []).length) ? `<button type="button" class="chip" data-act="gfam" data-id="fits" data-fk="gfam-fits" aria-pressed="${ui.gfam === "fits"}">Fits my songs</button>` : ""}${GEN.families.map(f => `<button type="button" class="chip" data-act="gfam" data-id="${esc(f.id)}" data-fk="gfam-${esc(f.id)}" aria-pressed="${ui.gfam === f.id}">${esc(f.name)}</button>`).join("")}</div>
+      <div class="mt-4 flex flex-wrap items-center gap-2"><button type="button" class="btn-ghost" data-act="gadd" data-fk="gadd">Add my own type</button>
+        <span class="text-xs text-dim">Edits and your own types are saved in this browser only.</span></div>
+      <div id="genlist">${genreList()}</div>
+      <p class="take mt-6 leading-relaxed"><span class="pill pill-mine mr-2 align-middle">My view</span>${esc(GEN.note)} ${GEN.note_src ? srcLink(GEN.note_src[0], GEN.note_src[1]) : ""}</p>`;
+  }
+
   function mapFull(s) {
     return `<div class="fixed inset-0 z-50 flex flex-col bg-stage" role="dialog" aria-modal="true" aria-label="Arrangement map, full screen">
       <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
@@ -982,6 +1056,7 @@
   }
   MY.forEach(s => ui.open.add("sg:" + s.slug + ":sec-makers"));
   function viewSongs() {
+    if (ui.song === "types") { ui.full = false; return genresPage(); }
     const s = MY.find(x => x.slug === ui.song);
     if (!s) ui.full = false;
     return s ? songPage(s) + (ui.full ? mapFull(s) : "") : songsHome();
@@ -997,7 +1072,7 @@
     main.innerHTML = VIEWS[ui.tab]();
     document.documentElement.style.overflow = ui.full ? "hidden" : "";
     document.getElementById("nav").innerHTML = TABS.map(t => `<a class="tab md:h-12" href="#${t[0]}"${t[0] === ui.tab ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("");
-    const openSong = ui.tab === "songs" && MY.find(x => x.slug === ui.song);
+    const openSong = ui.tab === "songs" && (ui.song === "types" ? { title: "All song types" } : MY.find(x => x.slug === ui.song));
     document.title = (openSong ? openSong.title + " · " : "") + TABS.find(t => t[0] === ui.tab)[1] + " · Song Roadmap";
     // on a very narrow screen the tab row scrolls sideways: keep the current tab in view
     const nav = document.getElementById("nav"), cur = nav.querySelector("[aria-current]");
@@ -1030,7 +1105,7 @@
     } else if (ui.tab === "songs") {
       // #songs/<song>  or  #songs/<song>/<section on its page>
       const cut = target.indexOf("/"), slug = cut < 0 ? target : target.slice(0, cut), was = ui.song;
-      ui.song = MY.some(x => x.slug === slug) ? slug : "";
+      ui.song = slug === "types" || MY.some(x => x.slug === slug) ? slug : "";
       if (cut < 0 || !ui.song) { render(); if (was !== ui.song || cut < 0) window.scrollTo(0, 0); return; }
       id = target.slice(cut + 1);
       ui.open.add("sg:" + ui.song + ":" + id);
@@ -1100,6 +1175,12 @@
     region: b => { ui.region = b.dataset.id; render(); },
     kind: b => { ui.kind = b.dataset.id; render(); },
     full: () => { ui.full = !ui.full; render(); },
+    gfam: b => { ui.gfam = b.dataset.id; render(); },
+    gedit: b => { ui.gedit = b.dataset.id; render(); const el = document.getElementById("gf-name"); if (el) el.focus(); },
+    gcancel: () => { ui.gedit = ""; render(); },
+    greset: b => { delete state.gen.edits[b.dataset.id]; ui.gedit = ""; save(); buildGen(); render(); },
+    gdelete: b => { state.gen.added = state.gen.added.filter(x => x.id !== b.dataset.id); ui.gedit = ""; save(); buildGen(); render(); },
+    gadd: () => { const id = "my-" + Date.now().toString(36); state.gen.added.push({ id, name: "My type", bpm: [80, 110], use: "", logic: "", songs: [], parts: {} }); save(); buildGen(); ui.gq = ""; ui.gfam = ""; ui.gedit = id; render(); const el = document.getElementById("type-" + id); if (el) el.scrollIntoView({ block: "center" }); const n = document.getElementById("gf-name"); if (n) { n.focus(); n.select(); } },
     chords: () => { ui.chords = !ui.chords; render(); },
     clear: () => { ui.q = ""; ui.fStart = ""; ui.fSpread = ""; render(); },
   };
@@ -1116,12 +1197,14 @@
     if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b);
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.full) { ui.full = false; render(); } });
+  document.addEventListener("submit", e => { if (e.target.dataset && e.target.dataset.form === "gedit") { e.preventDefault(); saveGenre(e.target); } });
   document.addEventListener("change", e => {
     const el = e.target;
     if (el.dataset && CHG[el.dataset.chg]) CHG[el.dataset.chg](el);
   });
   document.addEventListener("input", e => {
     if (e.target.dataset && e.target.dataset.inp === "q") { ui.q = e.target.value; renderSongs(); }
+    if (e.target.dataset && e.target.dataset.inp === "gq") { ui.gq = e.target.value; const el = document.getElementById("genlist"); if (el) el.innerHTML = genreList(); }
   });
 
   // tooltip: one element, shown on hover and on keyboard focus; text is set with textContent
