@@ -467,23 +467,28 @@ window.SR_MY_SONGS = [
   "state": "Lyrics and melody are final. Demo takes come next; the key is still open.",
   "next": [
    {
-    "t": "Settle the key. Sing the hook with no music at Sa = B, C and D, and at F sharp, which the year plan suggested on 24 December. Keep the key where the top note feels easy.",
+    "t": "Settle the key",
+    "d": "Sing the hook with no music at Sa = B, C, D and F sharp. Keep the key where the top note feels easy.",
     "step": "m4"
    },
    {
-    "t": "Record 3 full demo takes: your voice and one guitar.",
+    "t": "Record 3 full demo takes",
+    "d": "Your voice and one guitar, in the key you chose.",
     "step": "m1"
    },
    {
-    "t": "Play the demo on a phone. The plan puts the hook at 0:33, a little past the 30-second mark, so check there is a reason to stay.",
+    "t": "Play the demo on a phone",
+    "d": "The plan puts the hook at 0:33, just past the 30-second mark. Check there is a reason to stay.",
     "step": "m5"
    },
    {
-    "t": "Finish the brief: your listener, 2 or 3 benchmark songs and a success number.",
+    "t": "Finish the brief",
+    "d": "Your listener, 2 or 3 benchmark songs and a success number.",
     "step": "f2"
    },
    {
-    "t": "Send the best take to 5 listeners.",
+    "t": "Send the best take to 5 listeners",
+    "d": "Ask a day later what they remember.",
     "step": "v1"
    }
   ],
@@ -535,6 +540,13 @@ window.SR_MY_SONGS = [
    "Does one lyric line really take 2 bars at 101 bpm?",
    "Who is the listener, and what is the success number?",
    "Which 2 or 3 benchmark songs?"
+  ],
+  "path_done": [
+   "c1",
+   "c4",
+   "w1",
+   "w2",
+   "w3"
   ],
   "total_bars": 70,
   "bar_seconds": 2.376237623762376,

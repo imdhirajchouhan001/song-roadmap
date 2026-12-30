@@ -10,7 +10,7 @@
   }
 
   const P = SR.path, M = SR.meta, PH = M.ph, G = SR.goal;
-  const TABS = [["path", "Path"], ["songs", "My songs"], ["year", "5 songs"], ["top100", "Top 100"], ["makers", "Makers"], ["mind", "Mind"], ["goal", "Big goal"]];
+  const TABS = [["path", "Path"], ["songs", "My songs"], ["year", "Plan"], ["top100", "Top 100"], ["makers", "Makers"], ["mind", "Mind"], ["goal", "Goal"]];
   const SEP = ' <span aria-hidden="true">·</span> ';
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ESC[c]);
@@ -20,17 +20,18 @@
 
   // ---- saved state (this browser only) and view state ----------------------------------------
   const KEY = "song-roadmap-v1";
-  const state = { done: {}, track: "", songs: 0 };
+  const state = { done: {}, track: "", songs: 0, seed: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
     if (saved.done && typeof saved.done === "object") state.done = saved.done;
     if (saved.track === "once" || saved.track === "song") state.track = saved.track;
     state.songs = Number(saved.songs) || 0;
+    if (saved.seed && typeof saved.seed === "object") state.seed = saved.seed;
   } catch (e) { /* storage is blocked or holds bad data: start empty */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
 
   const ui = { tab: "path", open: new Set(), table: new Set(), stage: "write", stageN: 8, q: "", fStart: "", fSpread: "",
-               region: "all", kind: "all", topic: "", song: "", chords: true };
+               region: "all", kind: "all", topic: "", song: "", chords: false };
   const flip = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
   // ---- icons and small parts --------------------------------------------------------------------
@@ -74,18 +75,33 @@
   const inTrack = t => flat.filter(x => trackOf(x.p) === t);
   const nDone = list => list.reduce((n, x) => n + (state.done[x.s.id] ? 1 : 0), 0);
   const stageNo = p => (p.n === null ? "T" : String(p.n));   // theory is not a playbook stage
-  const nextStep = t => inTrack(t).find(x => !state.done[x.s.id]) || null;
+  // The song in progress (data/my-songs.js) names its own next steps; they come before the plain order.
+  const MY = Array.isArray(window.SR_MY_SONGS) ? window.SR_MY_SONGS : [];
+  const curSong = () => MY[MY.length - 1] || null;
+  function nextStep(t) {
+    const s = t === "song" ? curSong() : null;
+    for (const n of (s && s.next) || []) {
+      const x = flat.find(f => f.s.id === n.step);
+      if (x && trackOf(x.p) === "song" && !state.done[x.s.id]) return x;
+    }
+    return inTrack(t).find(x => !state.done[x.s.id]) || null;
+  }
   function curTrack() {
     const once = inTrack("once");
-    return state.track || (nDone(once) < once.length ? "once" : "song");
+    return state.track || (MY.length ? "song" : nDone(once) < once.length ? "once" : "song");
   }
   function openNext() {
     const nx = nextStep(curTrack());
     if (nx) ui.open.add("ph:" + nx.p.id);
   }
 
-  function stepBody(s, ctx) {
+  function stepBody(s, ctx, short) {
     const rows = [];
+    if (short) {
+      const k = "more:" + ctx + ":" + s.id, open = ui.open.has(k);
+      return `<dl class="kv text-[15px]"><div><dt>Do</dt><dd>${esc(s.do)}</dd></div><div><dt>Done when</dt><dd>${esc(s.done)}</dd></div></dl>
+        <div class="mt-1">${tog(k, open ? "Less" : "Why, and what to know", open)}</div>${open ? `<div class="mt-2">${stepBody(s, ctx)}</div>` : ""}`;
+    }
     if (s.learn.length) rows.push(["What to know", `<ul class="list-disc space-y-1.5 pl-5">${s.learn.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`]);
     rows.push(["Do", esc(s.do)]);
     rows.push(["Why", esc(s.why) + evList(s.ev, ctx + ":" + s.id)]);
@@ -105,11 +121,12 @@
       const g = P.groups[GIDX[nx.p.g]];
       body = `<p class="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-dim"><span class="dot bg-g${GIDX[nx.p.g] + 1}"></span><span>${esc(g.name)}</span><span aria-hidden="true">›</span><span>${esc(nx.p.name)}</span><span aria-hidden="true">·</span><span>step ${nx.p.steps.indexOf(nx.s) + 1} of ${nx.p.steps.length}</span></p>
         <h2 class="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl">${esc(nx.s.t)}</h2>
-        <div class="mt-2">${stepBody(nx.s, "hero")}</div>
+        <div class="mt-2">${stepBody(nx.s, "hero", true)}</div>
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" class="btn" data-act="done" data-id="${nx.s.id}" data-fk="hero-done">${I.check}Mark done</button>
           <button type="button" class="btn-ghost" data-act="show" data-id="${nx.s.id}" data-fk="hero-show">Show in the path</button>
-          ${t === "song" ? '<a class="btn-ghost" href="#songs">My songs</a><button type="button" class="btn-ghost sm:ml-auto" data-act="newsong" data-fk="newsong">Start a new song</button>' : ""}
+          ${t === "song" && curSong() ? `<a class="btn-ghost" href="#songs/${esc(curSong().slug)}">Open ${esc(curSong().title)}</a>` : ""}
+          ${t === "song" ? '<button type="button" class="btn-ghost sm:ml-auto" data-act="newsong" data-fk="newsong">Start a new song</button>' : ""}
         </div>`;
     } else if (t === "once") {
       body = `<h2 class="mt-5 text-xl font-semibold tracking-tight sm:text-2xl">Learn and set up are done</h2>
@@ -151,9 +168,10 @@
     return `<section class="mt-12" aria-labelledby="hab-h">
       <h2 id="hab-h" class="h2">You already work this way</h2>
       <p class="sub">Six design habits that carry over to songs.</p>
-      <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${P.habits.map((h, i) => `<li class="card p-4">
+      <div class="mt-2">${tog("habits", ui.open.has("habits") ? "Hide the six habits" : "Show the six habits", ui.open.has("habits"))}</div>
+      ${ui.open.has("habits") ? `<ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${P.habits.map((h, i) => `<li class="card p-4">
         <p class="eyebrow">Design habit</p><h3 class="mt-1 font-semibold">${esc(h.d)}</h3>
-        <p class="mt-1.5 text-sm leading-relaxed">${esc(h.s)}</p>${evList(h.ev, "hab" + i)}</li>`).join("")}</ul>
+        <p class="mt-1.5 text-sm leading-relaxed">${esc(h.s)}</p>${evList(h.ev, "hab" + i)}</li>`).join("")}</ul>` : ""}
     </section>`;
   }
 
@@ -203,7 +221,7 @@
 
   function viewPath() {
     return `<h1 class="h1">Your path from day one to release</h1>
-      <p class="lede">Theory first. Then one step at a time. Each step shows what to do, why, and when it is done. Your plan for 2027 is in <a class="link" href="#year">5 songs</a>.</p>
+      <p class="lede">One step at a time. Your songs are in <a class="link" href="#songs">My songs</a>.</p>
       ${hero()}${roadMap()}${habits()}${timeline()}`;
   }
 
@@ -633,13 +651,13 @@
 
       <section id="sec-now" class="mt-12" aria-labelledby="now-h">
         <h2 id="now-h" class="h2">Song 1: do this next</h2>
-        <p class="sub">From your schedule. Checked on ${esc(n.checked)}.</p>
+        <p class="sub">${song1 ? "From your song folder. Updated " + esc(song1.updated || "") + "." : "From your schedule. Checked on " + esc(n.checked) + "."}</p>
         <div class="card mt-4 p-4 sm:p-5">
-          <div class="flex items-center gap-3"><span class="badge">1</span><div class="min-w-0"><h3 class="font-semibold">${esc(n.title || Y.lanes[0].name)}</h3><p class="text-xs text-dim">${n.title ? esc(Y.lanes[0].name) + " · " : ""}${esc(cap(n.state))}</p></div></div>
+          <div class="flex items-center gap-3"><span class="badge">1</span><div class="min-w-0"><h3 class="font-semibold">${esc((song1 && song1.title) || n.title || Y.lanes[0].name)}</h3><p class="text-xs text-dim">${song1 || n.title ? esc(Y.lanes[0].name) + " · " : ""}${esc(song1 && song1.state ? song1.state : cap(n.state))}</p></div></div>
           ${n.lines.length ? `<ul class="mt-3 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">${n.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-          <h4 class="eyebrow mt-5">By these dates</h4>
+          ${song1 ? `<h4 class="eyebrow mt-5">In this order</h4><div class="mt-2 border-y border-line">${nextList(song1)}</div>` : `<h4 class="eyebrow mt-5">By these dates</h4>
           <ol class="mt-2 divide-y divide-line border-y border-line">${n.todo.map(t => `<li class="grid gap-1 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-4"><span class="text-sm font-semibold tabular-nums sm:pt-0.5">${esc(t.by)}</span>
-            <div class="min-w-0"><p class="text-[15px] leading-relaxed">${esc(t.t)}</p><p class="mt-0.5 text-xs text-dim">Path step: ${stepLink(t.to)}</p></div></li>`).join("")}</ol>
+            <div class="min-w-0"><p class="text-[15px] leading-relaxed">${esc(t.t)}</p><p class="mt-0.5 text-xs text-dim">Path step: ${stepLink(t.to)}</p></div></li>`).join("")}</ol>`}
           <p class="take mt-4 leading-relaxed"><span class="eyebrow mr-2">Rule</span>${esc(n.rule)}</p>
           ${song1 ? `<p class="mt-4"><a class="btn-ghost" href="#songs/${esc(song1.slug)}">Open the plan for ${esc(song1.title)}</a></p>` : ""}
         </div>
@@ -700,7 +718,6 @@
 
   // ---- my songs ---------------------------------------------------------------------------------
   // data/my-songs.js is written by arrangement_map.py --site in the music-mentor repo, one entry per song.
-  const MY = Array.isArray(window.SR_MY_SONGS) ? window.SR_MY_SONGS : [];
   const STG = P.phases.filter(p => p.n !== null);
   const ST = { done: "Done", partial: "Part done", early: "Early draft", missing: "Not started" };
   const FAM = {
@@ -711,7 +728,7 @@
   const hi = s => `<span lang="hi">${esc(s)}</span>`;
   const stageOf = s => STG.find(p => p.n === (s.roadmap && s.roadmap.current)) || null;
   const stState = (s, n) => (s.roadmap && s.roadmap.status && s.roadmap.status[n]) || "missing";
-  const songNext = s => (s.next || [])[0] || null;
+  const songNext = s => (s.next || []).find(n => !(n.step && state.done[n.step])) || null;
   const pathStep = id => { const x = flat.find(f => f.s.id === id); return x ? x.s : null; };
   const siteLink = (to, text) => `<a class="link" href="#${esc(to)}">${esc(text)}</a>`;
   const laneOf = s => Y.lanes.find(l => l.id === s.lane) || null;
@@ -804,56 +821,66 @@
     return `<div>${ui.chords && l.notes ? `<p class="font-mono text-[11px] leading-4 text-dim">${esc(l.notes)}</p>` : ""}<p lang="hi" class="text-[17px] leading-relaxed">${text}</p></div>`;
   }
 
+  const nextDone = n => !!(n.step && state.done[n.step]);
+  function nextList(s) {
+    return `<ol class="divide-y divide-line">${(s.next || []).map((n, i) => { const ps = pathStep(n.step), d = nextDone(n); return `<li class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3 py-3"><span class="badge${d ? " !bg-good/15 !text-good" : ""}">${d ? I.check + '<span class="sr-only">Done</span>' : i + 1}</span>
+      <div class="min-w-0"><p class="text-[15px] font-medium leading-relaxed${d ? " text-dim line-through" : ""}">${esc(n.t)}</p>${n.d && !d ? `<p class="text-sm leading-relaxed text-dim">${esc(n.d)}</p>` : ""}${ps && !d ? `<p class="mt-0.5 text-xs text-dim">Path step: ${stepLink(ps)}</p>` : ""}</div></li>`; }).join("")}</ol>`;
+  }
+  function stageBar(s) {
+    const cur = s.roadmap ? s.roadmap.current : null;
+    const C = { done: "bg-good", partial: "bg-good/40", early: "bg-good/40", missing: "bg-base/50" };
+    return `<div class="flex gap-0.5" aria-hidden="true">${STG.map(p => `<span class="h-1.5 flex-1 rounded-full ${p.n === cur ? "bg-ink" : C[stState(s, p.n)] || C.missing}"></span>`).join("")}</div>`;
+  }
+  function fold(s, id, title, summary, body) {
+    const k = "sg:" + s.slug + ":" + id, open = ui.open.has(k);
+    return `<section id="${id}" class="card" aria-labelledby="${id}-h">
+      <h2 id="${id}-h"><button type="button" class="flex w-full items-center gap-3 p-4 text-left sm:px-5" data-act="tog" data-k="${esc(k)}" data-fk="${esc(k)}" aria-expanded="${open}">
+        <span class="min-w-0 flex-1"><span class="block font-semibold">${title}</span><span class="mt-0.5 block text-sm font-normal leading-snug text-dim">${summary}</span></span>${I.chev(open)}</button></h2>
+      ${open ? `<div class="border-t border-line p-4 sm:p-5">${body()}</div>` : ""}</section>`;
+  }
+  function more(s, id, label, body) {
+    const k = "sg:" + s.slug + ":" + id, open = ui.open.has(k);
+    return `<div class="mt-5">${tog(k, label, open)}${open ? body() : ""}</div>`;
+  }
+
   function songPage(s) {
-    const st = stageOf(s), ln = laneOf(s), bad = (s.checks || []).filter(c => !c.ok);
-    const toc = [["sec-next", "Do next"], ["sec-stages", "Stages"], ["sec-map", "Arrangement map"], ["sec-lyrics", "Lyrics"], ["sec-brief", "Brief"]];
-    const tiles = [[st ? "Stage " + st.n + " of 17" : "Not set", st ? st.name : "Stage"], [mmss(s.length_seconds), "Planned length, " + s.total_bars + " bars"], [s.bpm + " BPM", "Tempo"], [s.key || "Not set", "Key"]];
+    const st = stageOf(s), ln = laneOf(s), checks = s.checks || [], bad = checks.filter(c => !c.ok);
+    const steps = s.next || [], left = steps.filter(n => !nextDone(n)), nx = left[0], ps = nx ? pathStep(nx.step) : null;
+    const toFill = (s.brief || []).filter(r => /^to fill/i.test(r[1])).length;
+    const allK = "sg:" + s.slug + ":steps", allOpen = ui.open.has(allK);
+    const mapBody = () => `<ul class="flex flex-wrap gap-2">${checks.map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
+      ${songMap(s)}
+      ${more(s, "sections", "Section by section", () => songSections(s))}
+      ${(s.basis || []).length ? more(s, "basis", "Where this arrangement comes from", () => `<ul class="mt-3 divide-y divide-line rounded-xl border border-line">${s.basis.map(b => `<li class="grid gap-1 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-4"><span class="text-[15px] leading-relaxed">${esc(b.t)}</span><span class="text-sm text-dim">${b.to ? siteLink(b.to, b.src) : esc(b.src || "")}</span></li>`).join("")}</ul>${s.basis_note ? myView(s.basis_note, "mt-3") : ""}`) : ""}
+      ${(s.notes || []).length ? more(s, "notes", plural(s.notes.length, "production note"), () => `<ul class="mt-3 grid gap-3 sm:grid-cols-2">${s.notes.map(n => `<li class="rounded-xl border border-line p-4"><h4 class="font-medium">${esc(n.title)}</h4><p class="mt-1.5 text-sm leading-relaxed text-dim">${esc(n.text)}</p></li>`).join("")}</ul>`) : ""}`;
+    const lyrBody = () => `<div class="flex flex-wrap items-center justify-between gap-3"><p class="text-sm text-dim">${esc(s.chords_label || "Chords")}</p>
+        <button type="button" class="btn-mini" data-act="chords" data-fk="chords" aria-pressed="${ui.chords}">${ui.chords ? "Hide chords and notes" : "Show chords and notes"}</button></div>
+      <div class="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">${(s.lyrics || []).map(sec => `<div><h3 class="eyebrow">${esc(sec.name)}</h3><div class="mt-2 space-y-2">${sec.lines.map(lyricLine).join("")}</div></div>`).join("")}</div>`;
+    const briefBody = () => `<dl class="divide-y divide-line">${(s.brief || []).map(r => `<div class="grid gap-1 py-3 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4"><dt class="text-sm font-medium text-dim">${esc(r[0])}</dt>
+      <dd class="min-w-0 text-[15px] leading-relaxed">${/^to fill/i.test(r[1]) ? '<span class="pill pill-gate mr-1.5 align-middle">To fill</span>' : ""}${hi(r[1].replace(/^to fill\.?\s*/i, ""))}${(r[2] || []).length ? `<ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-dim">${r[2].map(x => `<li>${hi(x)}</li>`).join("")}</ul>` : ""}</dd></div>`).join("")}</dl>`;
     return `<p class="text-sm"><a class="link" href="#songs">My songs</a> <span class="text-dim" aria-hidden="true">›</span> <span class="text-dim">${s.n ? "Song " + esc(s.n) : "Song"}</span></p>
       <h1 class="h1 mt-2">${hi(s.title_display || s.title)}</h1>
-      <p class="lede">${s.title_display ? esc(s.title) + SEP : ""}${ln ? `<a class="link" href="#year/lane-${esc(ln.id)}">${esc(ln.name)}</a>${SEP}` : ""}${esc(s.state || "")}${s.updated ? " Updated " + esc(s.updated) + "." : ""}</p>
-      <dl class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">${tiles.map(t => `<div class="card flex flex-col-reverse justify-end p-4"><dt class="mt-1 text-sm leading-snug text-dim">${esc(t[1])}</dt><dd class="text-lg font-semibold leading-snug tracking-tight">${esc(t[0])}</dd></div>`).join("")}</dl>
-      <nav class="mt-5 flex flex-wrap gap-2" aria-label="On this page">${toc.map(t => `<a class="chip" href="#songs/${esc(s.slug)}/${t[0]}">${t[1]}</a>`).join("")}</nav>
+      <p class="lede">${s.title_display ? esc(s.title) : ""}${ln ? SEP + esc(ln.name) : ""}${s.updated ? SEP + "updated " + esc(s.updated) : ""}</p>
+      <div class="mt-5 max-w-2xl">${stageBar(s)}<p class="mt-2 text-sm"><span class="font-semibold">${st ? "Stage " + st.n + " of 17: " + esc(st.name) : "Stage not set"}</span>${s.state ? `<span class="text-dim">${SEP}${esc(s.state)}</span>` : ""}</p></div>
 
-      <section id="sec-next" class="mt-10" aria-labelledby="next-h">
-        <h2 id="next-h" class="h2">Do next</h2>
-        <p class="sub">In this order. Each one opens its step in the Path.</p>
-        <ol class="card mt-4 divide-y divide-line">${(s.next || []).map((n, i) => { const ps = pathStep(n.step); return `<li class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3 p-4 sm:px-5"><span class="badge">${i + 1}</span>
-          <div class="min-w-0"><p class="text-[15px] leading-relaxed">${esc(n.t)}</p>${ps ? `<p class="mt-0.5 text-xs text-dim">Path step: ${stepLink(ps)}</p>` : ""}</div></li>`; }).join("")}</ol>
-        ${(s.open || []).length ? `<h3 class="mt-6 font-semibold">Still open</h3><ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">${s.open.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}
+      <section id="sec-next" class="card mt-6 p-4 sm:p-6" aria-labelledby="next-h">
+        <p id="next-h" class="eyebrow">Your next step</p>
+        ${nx ? `<h2 class="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl">${esc(nx.t)}</h2>${nx.d ? `<p class="mt-2 max-w-2xl text-[15px] leading-relaxed">${esc(nx.d)}</p>` : ""}
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          ${nx.step ? `<button type="button" class="btn" data-act="done" data-id="${esc(nx.step)}" data-fk="song-done">${I.check}Mark done</button>` : ""}
+          ${ps ? `<a class="btn-ghost" href="#path/${esc(ps.id)}">How to do it</a>` : ""}
+        </div>` : `<h2 class="mt-2 text-lg font-semibold tracking-tight">All ${steps.length} listed steps are done</h2><p class="mt-1 text-sm text-dim">Ask Claude to update this song with the next steps.</p>`}
+        <div class="mt-5 flex items-center gap-3">${meter(steps.length - left.length, steps.length, "Steps done")}<span class="shrink-0 text-xs tabular-nums text-dim">${steps.length - left.length} of ${steps.length} done</span></div>
+        <div class="mt-3">${tog(allK, allOpen ? "Hide the list" : "All " + plural(steps.length, "step"), allOpen)}${allOpen ? `<div class="mt-2">${nextList(s)}</div>` : ""}</div>
       </section>
 
-      <section id="sec-stages" class="mt-12" aria-labelledby="stg-h">
-        <h2 id="stg-h" class="h2">Where this song stands</h2>
-        <p class="sub">The 18 stages of the Path, for this song. Set from your song folder, not from the ticks in the Path tab.</p>
-        ${songStages(s)}
-      </section>
-
-      <section id="sec-map" class="mt-12" aria-labelledby="amap-h">
-        <h2 id="amap-h" class="h2">Arrangement map</h2>
-        <p class="sub">Which part plays in which section. ${bad.length ? "One check is over its target." : "All three checks pass."} This is a plan on paper until the demo is recorded.</p>
-        <ul class="mt-4 flex flex-wrap gap-2">${(s.checks || []).map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
-        ${songMap(s)}
-        <h3 class="mt-8 font-semibold">Section by section</h3>
-        ${songSections(s)}
-        ${(s.basis || []).length ? `<h3 class="mt-8 font-semibold">Where this arrangement comes from</h3>
-        <ul class="card mt-3 divide-y divide-line">${s.basis.map(b => `<li class="grid gap-1 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-4 sm:px-5"><span class="text-[15px] leading-relaxed">${esc(b.t)}</span><span class="text-sm text-dim">${b.to ? siteLink(b.to, b.src) : esc(b.src || "")}</span></li>`).join("")}</ul>
-        ${s.basis_note ? myView(s.basis_note, "mt-3") : ""}` : ""}
-        ${(s.notes || []).length ? `<h3 class="mt-8 font-semibold">Production notes</h3>
-        <ul class="mt-3 grid gap-3 sm:grid-cols-2">${s.notes.map(n => `<li class="card p-4"><h4 class="font-medium">${esc(n.title)}</h4><p class="mt-1.5 text-sm leading-relaxed text-dim">${esc(n.text)}</p></li>`).join("")}</ul>` : ""}
-      </section>
-
-      <section id="sec-lyrics" class="mt-12" aria-labelledby="lyr-h">
-        <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="lyr-h" class="h2">Lyrics</h2><p class="sub">${esc(s.chords_label || "Chords")}. Change the shapes once the key is set.</p></div>
-          <button type="button" class="btn-mini" data-act="chords" data-fk="chords" aria-pressed="${ui.chords}">${ui.chords ? "Hide chords and notes" : "Show chords and notes"}</button></div>
-        <div class="mt-4 grid gap-3 md:grid-cols-2">${(s.lyrics || []).map(sec => `<div class="card p-4 sm:p-5"><h3 class="eyebrow">${esc(sec.name)}</h3><div class="mt-2 space-y-2">${sec.lines.map(lyricLine).join("")}</div></div>`).join("")}</div>
-      </section>
-
-      <section id="sec-brief" class="mt-12" aria-labelledby="brief-h">
-        <h2 id="brief-h" class="h2">Brief</h2>
-        <p class="sub">From the song's one-page brief. Lines that say “to fill” are still open.</p>
-        <dl class="card mt-4 divide-y divide-line">${(s.brief || []).map(r => `<div class="grid gap-1 p-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4 sm:px-5"><dt class="text-sm font-medium text-dim">${esc(r[0])}</dt>
-          <dd class="min-w-0 text-[15px] leading-relaxed">${hi(r[1])}${(r[2] || []).length ? `<ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-dim">${r[2].map(x => `<li>${hi(x)}</li>`).join("")}</ul>` : ""}</dd></div>`).join("")}</dl>
-      </section>`;
+      <div class="mt-4 space-y-3">
+        ${fold(s, "sec-map", "Arrangement map", `${s.total_bars} bars${SEP}${mmss(s.length_seconds)}${SEP}${plural(s.tracks.length, "part")}${SEP}${bad.length ? esc(bad[0].label.toLowerCase() + " at " + bad[0].value + " is over the target") : "all checks pass"}`, mapBody)}
+        ${fold(s, "sec-lyrics", "Lyrics", plural((s.lyrics || []).length, "section") + ". Chords and notes on request.", lyrBody)}
+        ${fold(s, "sec-brief", "Brief", toFill ? plural(toFill, "line") + " still to fill" : "Complete", briefBody)}
+        ${(s.open || []).length ? fold(s, "sec-open", "Open questions", plural(s.open.length, "question") + ". The key comes first.", () => `<ul class="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">${s.open.map(q => `<li>${esc(q)}</li>`).join("")}</ul>`) : ""}
+        ${fold(s, "sec-stages", "All stages", "Which of the 18 stages are done for this song", () => `<div class="-mt-4">${songStages(s)}</div>`)}
+      </div>`;
   }
 
   function viewSongs() {
@@ -905,6 +932,7 @@
       ui.song = MY.some(x => x.slug === slug) ? slug : "";
       if (cut < 0 || !ui.song) { render(); if (was !== ui.song || cut < 0) window.scrollTo(0, 0); return; }
       id = target.slice(cut + 1);
+      ui.open.add("sg:" + ui.song + ":" + id);
     } else if (ui.tab === "goal") {
       if (G.facts[target]) id = "fact-" + target;
     }
@@ -1030,6 +1058,12 @@
   document.getElementById("built").textContent = "Built " + M.built + ". Your ticks are saved in this browser only.";
   SR.makers.slice(0, 2).forEach(m => ui.open.add("mk:" + m.id));
   ui.open.add("ln:" + Y.lanes[0].id);
+  const cs = curSong();
+  if (cs && Array.isArray(cs.path_done) && !state.seed[cs.slug]) {
+    cs.path_done.forEach(id => { if (flat.some(f => f.s.id === id)) state.done[id] = 1; });
+    state.seed[cs.slug] = 1;
+    save();
+  }
   openNext();
   syncTheme();
   window.addEventListener("hashchange", () => route(false));
