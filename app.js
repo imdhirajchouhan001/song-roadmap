@@ -755,11 +755,11 @@
       ${MY.length ? `<ol class="mt-6 space-y-3">${MY.map(songCard).join("")}</ol>` : `<p class="card mt-6 p-5 text-dim">No songs yet.</p>`}
       ${GEN.genres.length ? `<section id="genres" class="mt-12" aria-labelledby="gen-h">
         <h2 id="gen-h" class="h2">Song types</h2>
-        <p class="sub">${GEN.genres.length} types in ${GEN.families.length} families, each with what it usually uses and two songs to hear it in. Use them in any song's arrangement map.</p>
+        <p class="sub">${GEN.genres.length} types in ${GEN.families.length} families, each with what it usually uses, songs to hear it in and the Logic Pro genre button that matches. Use them in any song's arrangement map.</p>
         <div class="mt-3 space-y-2">${GEN.families.map(f => { const k = "gf:" + f.id, open = ui.open.has(k), list = GEN.genres.filter(x => x.fam === f.id);
           return `<div class="card"><button type="button" class="flex w-full items-center gap-3 p-4 text-left sm:px-5" data-act="tog" data-k="${k}" data-fk="${k}" aria-expanded="${open}"><span class="min-w-0 flex-1"><span class="block font-semibold">${esc(f.name)}</span><span class="block text-sm text-dim">${esc(list.map(x => x.name).join(", "))}</span></span>${I.chev(open)}</button>
             ${open ? `<ul class="divide-y divide-line border-t border-line">${list.map(x => `<li class="grid gap-1 p-4 sm:px-5 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"><div><p class="font-medium">${esc(x.name)}</p><p class="text-xs tabular-nums text-dim">${x.bpm[0]} to ${x.bpm[1]} BPM</p></div>
-              <p class="text-[15px] leading-relaxed">${esc(x.use)}</p><p class="text-sm leading-relaxed text-dim">${x.songs.map(y => esc(y[0]) + " by " + esc(y[1])).join(SEP)}</p></li>`).join("")}</ul>` : ""}</div>`; }).join("")}</div>
+              <div class="min-w-0"><p class="text-[15px] leading-relaxed">${esc(x.use)}</p><p class="mt-1 text-xs text-dim">${esc(logicLine(x))}</p></div><p class="text-sm leading-relaxed">${genreSongs(x)}</p></li>`).join("")}</ul>` : ""}</div>`; }).join("")}</div>
         <p class="take mt-3 leading-relaxed"><span class="pill pill-mine mr-2 align-middle">My view</span>${esc(GEN.note)} ${GEN.note_src ? srcLink(GEN.note_src[0], GEN.note_src[1]) : ""}</p>
       </section>` : ""}
       <section class="mt-12" aria-labelledby="add-h">
@@ -810,6 +810,8 @@
     const id = state.kind[s.slug];
     return id === "custom" ? null : GEN.genres.find(x => x.id === (id || s.genre)) || null;
   }
+  const genreSongs = g => g.songs.map((x, i) => `${esc(x[0])} <span class="text-dim">by ${esc(x[1])}</span>${i ? "" : ' <span class="pill align-middle">Best known</span>'}`).join(SEP);
+  const logicLine = g => (g.logic ? "Loop browser (O), Genre, " + g.logic + "." : "No matching Genre button. Use the Instrument tab of the Loop browser instead.");
   function setType(s, id) {
     const g = GEN.genres.find(x => x.id === id);
     if (!g) return;
@@ -829,9 +831,10 @@
         <label class="font-semibold" for="song-type">Song type</label>
         <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${g ? "" : '<option value="custom" selected>Your own mix</option>'}${GEN.families.map(f => `<optgroup label="${esc(f.name)}">${GEN.genres.filter(x => x.fam === f.id).map(x => `<option value="${esc(x.id)}"${x === g ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select>
         <p class="text-sm text-dim">${GEN.genres.length} types in ${GEN.families.length} families. Pick one and every part below changes to match.</p></div>
-      ${g ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${g.songs.map(x => `${esc(x[0])} <span class="text-dim">by ${esc(x[1])}</span>`).join(SEP)}</dd></div>
+      ${g ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${genreSongs(g)}</dd></div>
         <div><dt>They use</dt><dd>${esc(g.use)}</dd></div>
-        <div><dt>Tempo</dt><dd>Usually ${g.bpm[0]} to ${g.bpm[1]} BPM. ${off ? `<span class="pill pill-gate align-middle">Your song is at ${esc(s.bpm)} BPM</span>` : `Your song, at ${esc(s.bpm)} BPM, sits inside that.`}</dd></div></dl>` : `<p class="mt-3 text-sm text-dim">You changed single parts, so this is your own mix. Pick a type to start again from it.</p>`}
+        <div><dt>Tempo</dt><dd>Usually ${g.bpm[0]} to ${g.bpm[1]} BPM. ${off ? `<span class="pill pill-gate align-middle">Your song is at ${esc(s.bpm)} BPM</span>` : `Your song, at ${esc(s.bpm)} BPM, sits inside that.`}</dd></div>
+        <div><dt>In Logic</dt><dd>${esc(logicLine(g))}</dd></div></dl>` : `<p class="mt-3 text-sm text-dim">You changed single parts, so this is your own mix. Pick a type to start again from it.</p>`}
     </div>`;
   }
   function soundPicker(s) {
@@ -844,7 +847,7 @@
           <label class="text-sm font-semibold md:pt-2" for="pick-${esc(t.id)}">${esc(t.role || t.name)}</label>
           <select id="pick-${esc(t.id)}" class="field" data-chg="pick" data-k="${esc(k)}" data-fk="pick-${esc(t.id)}">${optsOf(s, t).map(x => `<option value="${esc(x.n)}"${x === o ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>
           <p class="min-w-0 text-sm leading-relaxed">${esc(o.why || "")}${o.where ? `<span class="mt-0.5 block text-dim">${esc(o.where)}</span>` : ""}</p></li>`; }).join("")}</ul>
-      <p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">In Logic Pro</span>Press Y to open the Library and O to open the loops. Apple lists 5,953 patches, 13,552 loops and 3,556 Alchemy presets, so each choice above has many versions to try. More sounds download from Logic Pro, Sound Library. ${srcLink("Apple, Logic Pro specs", "https://www.apple.com/logic-pro/specs/")}. The counts can differ in your version.</p>`;
+      <p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">In Logic Pro</span>Press Y to open the Library and O to open the loops. Apple lists 5,953 patches, 13,552 loops and 3,556 Alchemy presets; your own Loop browser showed 35,532 items on 30 December 2026. So each choice above has many versions to try. More sounds download from Logic Pro, Sound Library. ${srcLink("Apple, Logic Pro specs", "https://www.apple.com/logic-pro/specs/")}. The counts can differ in your version.</p>`;
   }
 
   function songMap(s, full) {
