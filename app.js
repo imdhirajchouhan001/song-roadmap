@@ -753,6 +753,15 @@
     return `<h1 class="h1">My songs</h1>
       <p class="lede">Each song you are making, with its stage, next steps, lyrics and arrangement map. The path, the lanes and the research are in the other tabs.</p>
       ${MY.length ? `<ol class="mt-6 space-y-3">${MY.map(songCard).join("")}</ol>` : `<p class="card mt-6 p-5 text-dim">No songs yet.</p>`}
+      ${GEN.genres.length ? `<section id="genres" class="mt-12" aria-labelledby="gen-h">
+        <h2 id="gen-h" class="h2">Song types</h2>
+        <p class="sub">${GEN.genres.length} types in ${GEN.families.length} families, each with what it usually uses and two songs to hear it in. Use them in any song's arrangement map.</p>
+        <div class="mt-3 space-y-2">${GEN.families.map(f => { const k = "gf:" + f.id, open = ui.open.has(k), list = GEN.genres.filter(x => x.fam === f.id);
+          return `<div class="card"><button type="button" class="flex w-full items-center gap-3 p-4 text-left sm:px-5" data-act="tog" data-k="${k}" data-fk="${k}" aria-expanded="${open}"><span class="min-w-0 flex-1"><span class="block font-semibold">${esc(f.name)}</span><span class="block text-sm text-dim">${esc(list.map(x => x.name).join(", "))}</span></span>${I.chev(open)}</button>
+            ${open ? `<ul class="divide-y divide-line border-t border-line">${list.map(x => `<li class="grid gap-1 p-4 sm:px-5 md:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-4"><div><p class="font-medium">${esc(x.name)}</p><p class="text-xs tabular-nums text-dim">${x.bpm[0]} to ${x.bpm[1]} BPM</p></div>
+              <p class="text-[15px] leading-relaxed">${esc(x.use)}</p><p class="text-sm leading-relaxed text-dim">${x.songs.map(y => esc(y[0]) + " by " + esc(y[1])).join(SEP)}</p></li>`).join("")}</ul>` : ""}</div>`; }).join("")}</div>
+        <p class="take mt-3 leading-relaxed"><span class="pill pill-mine mr-2 align-middle">My view</span>${esc(GEN.note)} ${GEN.note_src ? srcLink(GEN.note_src[0], GEN.note_src[1]) : ""}</p>
+      </section>` : ""}
       <section class="mt-12" aria-labelledby="add-h">
         <h2 id="add-h" class="h2">Add or update a song</h2>
         <p class="sub">Songs are not typed in here. They come from your song folders in the music-mentor repo.</p>
@@ -779,39 +788,50 @@
 
   // sound picker: each part offers choices; the pick is saved in this browser
   const pickKey = (s, t) => s.slug + ":" + t.id;
-  function picked(s, t) {
+  const GEN = window.SR_GENRES || { families: [], genres: [], roles: {} };
+  function optsOf(s, t) {
     if (!t.options || !t.options.length) return null;
-    const i = Number(state.pick[pickKey(s, t)]) || 0;
-    return t.options[i] || t.options[0];
+    const v = state.pick[pickKey(s, t)];
+    if (typeof v === "string" && !t.options.some(o => o.n === v)) {
+      const g = curType(s);
+      return [{ n: v, where: "Search the Library (Y) and the loops (O) for it.", why: g ? "The usual choice in " + g.name.toLowerCase() + "." : "" }].concat(t.options);
+    }
+    return t.options;
+  }
+  function picked(s, t) {
+    const list = optsOf(s, t);
+    if (!list) return null;
+    const v = state.pick[pickKey(s, t)];
+    return (typeof v === "string" ? list.find(o => o.n === v) : list[Number(v) || 0]) || list[0];
   }
   const isOut = o => !!o && /^leave it out/i.test(o.n);
-  // song type: one choice sets the sound of every part; a part can still be changed after
+  // song type: a genre from the library sets the sound of every part; a part can still be changed after
   function curType(s) {
     const id = state.kind[s.slug];
-    return id === "custom" ? null : (s.types || []).find(x => x.id === id) || (id ? null : (s.types || [])[0]) || null;
+    return id === "custom" ? null : GEN.genres.find(x => x.id === (id || s.genre)) || null;
   }
   function setType(s, id) {
-    const ty = (s.types || []).find(x => x.id === id);
-    if (!ty) return;
+    const g = GEN.genres.find(x => x.id === id);
+    if (!g) return;
     s.tracks.forEach(t => {
-      const want = ty.picks && ty.picks[t.id];
-      if (!want || !t.options) return;
-      const i = t.options.findIndex(o => o.n === want || (/^leave it out/i.test(want) && isOut(o)));
-      if (i >= 0) state.pick[pickKey(s, t)] = i;
+      if (!t.options || !(t.id in g.parts)) return;
+      const want = g.parts[t.id];
+      state.pick[pickKey(s, t)] = want == null ? (t.options.find(isOut) || { n: "Leave it out" }).n : want;
     });
     state.kind[s.slug] = id;
     save();
   }
   function typePicker(s) {
-    if (!(s.types || []).length) return "";
-    const ty = curType(s);
+    if (!GEN.genres.length) return "";
+    const g = curType(s), off = g && (s.bpm < g.bpm[0] || s.bpm > g.bpm[1]);
     return `<div class="rounded-xl border border-line bg-panel2/50 p-4">
       <div class="grid gap-2 md:grid-cols-[9rem_minmax(0,17rem)_minmax(0,1fr)] md:items-center md:gap-4">
         <label class="font-semibold" for="song-type">Song type</label>
-        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${ty ? "" : '<option value="custom" selected>Your own mix</option>'}${s.types.map(x => `<option value="${esc(x.id)}"${x === ty ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
-        <p class="text-sm text-dim">Pick a type and every part below changes to match. You can still swap single parts after.</p></div>
-      ${ty ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${ty.songs.map(x => `${esc(x[0])} <span class="text-dim">by ${esc(x[1])}</span>`).join(SEP)}</dd></div>
-        <div><dt>They use</dt><dd>${esc(ty.sound)}</dd></div><div><dt>Your song</dt><dd>${esc(ty.fit)}</dd></div></dl>` : `<p class="mt-3 text-sm text-dim">You changed single parts, so this is your own mix. Pick a type to start again from it.</p>`}
+        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${g ? "" : '<option value="custom" selected>Your own mix</option>'}${GEN.families.map(f => `<optgroup label="${esc(f.name)}">${GEN.genres.filter(x => x.fam === f.id).map(x => `<option value="${esc(x.id)}"${x === g ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <p class="text-sm text-dim">${GEN.genres.length} types in ${GEN.families.length} families. Pick one and every part below changes to match.</p></div>
+      ${g ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${g.songs.map(x => `${esc(x[0])} <span class="text-dim">by ${esc(x[1])}</span>`).join(SEP)}</dd></div>
+        <div><dt>They use</dt><dd>${esc(g.use)}</dd></div>
+        <div><dt>Tempo</dt><dd>Usually ${g.bpm[0]} to ${g.bpm[1]} BPM. ${off ? `<span class="pill pill-gate align-middle">Your song is at ${esc(s.bpm)} BPM</span>` : `Your song, at ${esc(s.bpm)} BPM, sits inside that.`}</dd></div></dl>` : `<p class="mt-3 text-sm text-dim">You changed single parts, so this is your own mix. Pick a type to start again from it.</p>`}
     </div>`;
   }
   function soundPicker(s) {
@@ -819,10 +839,10 @@
     if (!parts.length) return "";
     return `<h3 class="mt-8 font-semibold">Choose your sounds</h3>
       <p class="sub">Nothing here is fixed. Pick one sound for each part and the chart follows. Your picks are saved in this browser.</p>
-      <ul class="mt-3 divide-y divide-line rounded-xl border border-line">${parts.map(t => { const o = picked(s, t), k = pickKey(s, t), cur = t.options.indexOf(o);
+      <ul class="mt-3 divide-y divide-line rounded-xl border border-line">${parts.map(t => { const o = picked(s, t), k = pickKey(s, t);
         return `<li class="grid gap-2 p-4 md:grid-cols-[9rem_minmax(0,17rem)_minmax(0,1fr)] md:items-start md:gap-4">
           <label class="text-sm font-semibold md:pt-2" for="pick-${esc(t.id)}">${esc(t.role || t.name)}</label>
-          <select id="pick-${esc(t.id)}" class="field" data-chg="pick" data-k="${esc(k)}" data-fk="pick-${esc(t.id)}">${t.options.map((x, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>
+          <select id="pick-${esc(t.id)}" class="field" data-chg="pick" data-k="${esc(k)}" data-fk="pick-${esc(t.id)}">${optsOf(s, t).map(x => `<option value="${esc(x.n)}"${x === o ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>
           <p class="min-w-0 text-sm leading-relaxed">${esc(o.why || "")}${o.where ? `<span class="mt-0.5 block text-dim">${esc(o.where)}</span>` : ""}</p></li>`; }).join("")}</ul>
       <p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">In Logic Pro</span>Press Y to open the Library and O to open the loops. Apple lists 5,953 patches, 13,552 loops and 3,556 Alchemy presets, so each choice above has many versions to try. More sounds download from Logic Pro, Sound Library. ${srcLink("Apple, Logic Pro specs", "https://www.apple.com/logic-pro/specs/")}. The counts can differ in your version.</p>`;
   }
@@ -838,7 +858,7 @@
       const f = FAM[t.family] || FAM.melodic, o = picked(s, t), out = isOut(o), nm = o ? (out ? (t.role || t.name) : o.n) : t.name;
       const cell = o
         ? `<label class="truncate text-[11px] font-normal text-dim" for="cp-${full ? "f-" : ""}${esc(t.id)}">${esc(t.role || t.name)}</label>
-           <select id="cp-${full ? "f-" : ""}${esc(t.id)}" class="-ml-1 w-full min-w-0 cursor-pointer truncate rounded border border-line bg-panel py-0.5 pl-1 pr-5 text-[13px] font-medium${out ? " text-dim" : ""}" data-chg="pick" data-k="${esc(pickKey(s, t))}" data-fk="cp-${full ? "f-" : ""}${esc(t.id)}" aria-label="${esc((t.role || t.name) + ": choose a sound")}">${t.options.map((x, i) => `<option value="${i}"${x === o ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>`
+           <select id="cp-${full ? "f-" : ""}${esc(t.id)}" class="-ml-1 w-full min-w-0 cursor-pointer truncate rounded border border-line bg-panel py-0.5 pl-1 pr-5 text-[13px] font-medium${out ? " text-dim" : ""}" data-chg="pick" data-k="${esc(pickKey(s, t))}" data-fk="cp-${full ? "f-" : ""}${esc(t.id)}" aria-label="${esc((t.role || t.name) + ": choose a sound")}">${optsOf(s, t).map(x => `<option value="${esc(x.n)}"${x === o ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>`
         : `<span class="truncate">${esc(t.name)}</span>`;
       return `<div class="sticky left-0 z-10 flex min-w-0 flex-col justify-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium leading-tight" style="grid-column:1;grid-row:${r + 2}">${cell}</div>
         <div class="border-t border-line" style="grid-column:2/-1;grid-row:${r + 2}"></div>
@@ -910,7 +930,7 @@
     const mapBody = () => `${typePicker(s)}<ul class="mt-4 flex flex-wrap gap-2">${checks.map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
       ${songMap(s)}
       ${soundPicker(s)}
-      ${s.types_note ? myView(s.types_note, "mt-3") : ""}
+      ${GEN.note ? `<p class="take mt-3 leading-relaxed"><span class="pill pill-mine mr-2 align-middle">My view</span>${esc(GEN.note)} ${GEN.note_src ? srcLink(GEN.note_src[0], GEN.note_src[1]) : ""}</p>` : ""}
       ${more(s, "sections", "Section by section", () => songSections(s))}
       ${(s.basis || []).length ? more(s, "basis", "Where this arrangement comes from", () => `<ul class="mt-3 divide-y divide-line rounded-xl border border-line">${s.basis.map(b => `<li class="grid gap-1 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-4"><span class="text-[15px] leading-relaxed">${esc(b.t)}</span><span class="text-sm text-dim">${b.to ? siteLink(b.to, b.src) : esc(b.src || "")}</span></li>`).join("")}</ul>${s.basis_note ? myView(s.basis_note, "mt-3") : ""}`) : ""}
       ${(s.notes || []).length ? more(s, "notes", plural(s.notes.length, "production note"), () => `<ul class="mt-3 grid gap-3 sm:grid-cols-2">${s.notes.map(n => `<li class="rounded-xl border border-line p-4"><h4 class="font-medium">${esc(n.title)}</h4><p class="mt-1.5 text-sm leading-relaxed text-dim">${esc(n.text)}</p></li>`).join("")}</ul>`) : ""}`;
@@ -1082,7 +1102,7 @@
   };
   const CHG = {
     done: el => setDone(el.dataset.id, el.checked),
-    pick: el => { state.pick[el.dataset.k] = Number(el.value) || 0; state.kind[el.dataset.k.split(":")[0]] = "custom"; save(); render(); },
+    pick: el => { state.pick[el.dataset.k] = el.value; state.kind[el.dataset.k.split(":")[0]] = "custom"; save(); render(); },
     kind: el => { const s = MY.find(x => x.slug === el.dataset.song); if (s) setType(s, el.value); render(); },
     fstart: el => { ui.fStart = el.value; renderSongs(); },
     fspread: el => { ui.fSpread = el.value; renderSongs(); },

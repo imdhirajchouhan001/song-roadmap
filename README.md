@@ -48,3 +48,10 @@ uv run skills/music-mentor/scripts/arrangement_map.py songs/<song>/production/ar
 That adds the song, or updates it if its `slug` is already there, and keeps the other songs. Then commit and
 push this repo. When `app.js` or a data file changes, raise the `?v=` number on its script tag in `index.html`
 so browsers load the new file.
+
+### Song types
+
+`data/genres.js` is a general genre library (families, genres, typical tempo, two example songs, and one sound
+for each part). The **Song type** dropdown in a song's arrangement map reads it, and My songs lists it. It is kept
+by hand: add a genre by adding one entry with a sound for each part id (`picked`, `strum`, `answer`, `pad`,
+`bass`, `perc`, `harmony`; `null` leaves the part out). A song's tracks must use those ids to follow a type.
