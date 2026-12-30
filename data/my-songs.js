@@ -74,9 +74,9 @@ window.SR_MY_SONGS = [
     "name": "Break",
     "bars": 2,
     "energy": 4,
-    "cue": "Flute answers with the hook tune",
+    "cue": "Answer melody plays the hook tune",
     "chords": "D A | D",
-    "plays": "Flute plays the hook tune once over the guitar. Pad and bass rest.",
+    "plays": "The answer melody plays the hook tune once over the guitar. Pad and bass rest.",
     "start": 23,
     "time": 52.277227722772274,
     "hook": false
@@ -125,7 +125,7 @@ window.SR_MY_SONGS = [
     "hook": true,
     "cue": "तेरी ही बातें मुझको बुलाती…",
     "chords": "Bm G | D A D",
-    "plays": "Everything, plus the flute answering between lines and a fuller harmony.",
+    "plays": "Everything, plus the answer melody between lines and a fuller harmony.",
     "start": 53,
     "time": 123.56435643564356
    },
@@ -196,7 +196,8 @@ window.SR_MY_SONGS = [
       "len": 16,
       "soft": false
      }
-    ]
+    ],
+    "id": "lead"
    },
    {
     "name": "Harmony vocal",
@@ -216,12 +217,40 @@ window.SR_MY_SONGS = [
       "len": 16,
       "soft": false
      }
+    ],
+    "id": "harmony",
+    "role": "Harmony vocal",
+    "options": [
+     {
+      "n": "Harmony a third above, on line endings",
+      "where": "Record it yourself.",
+      "why": "Lifts the hook without a new instrument."
+     },
+     {
+      "n": "Double the lead: a second take of the same notes",
+      "where": "Record it yourself.",
+      "why": "Thickens the hook and hides small pitch drifts."
+     },
+     {
+      "n": "Low octave under the hook",
+      "where": "Record it yourself.",
+      "why": "Uses the warm bottom of your baritone."
+     },
+     {
+      "n": "Stacked “ooh” voices, 3 takes",
+      "where": "Record it yourself.",
+      "why": "Becomes a pad made of your own voice."
+     },
+     {
+      "n": "Leave it out",
+      "where": "",
+      "why": "Fewer parts leave more room for your voice."
+     }
     ]
    },
    {
     "name": "Guitar, picked",
     "family": "guitar",
-    "note": "hand-played: this is the song's human feel",
     "regions": [
      {
       "section": "intro",
@@ -258,6 +287,40 @@ window.SR_MY_SONGS = [
       "len": 2,
       "soft": false
      }
+    ],
+    "id": "picked",
+    "role": "Verse instrument",
+    "options": [
+     {
+      "n": "Acoustic guitar, steel strings",
+      "where": "Record your own guitar.",
+      "why": "What you wrote the song on."
+     },
+     {
+      "n": "Nylon-string guitar",
+      "where": "Record it, or Library › Guitar.",
+      "why": "Softer and rounder; sits under a deep voice."
+     },
+     {
+      "n": "Clean electric guitar",
+      "where": "Record it, or Library › Guitar.",
+      "why": "More modern and night-time than acoustic."
+     },
+     {
+      "n": "Piano, broken chords",
+      "where": "Library › Piano.",
+      "why": "Turns it into a piano ballad; very exposed, very intimate."
+     },
+     {
+      "n": "Electric piano",
+      "where": "Library › Vintage Electric Piano.",
+      "why": "Warm and soft; a late-night pop colour."
+     },
+     {
+      "n": "Plucked synth",
+      "where": "Library › Synthesizer, search “pluck”.",
+      "why": "Keeps the picking pattern but sounds current."
+     }
     ]
    },
    {
@@ -292,12 +355,35 @@ window.SR_MY_SONGS = [
       "len": 16,
       "soft": false
      }
+    ],
+    "id": "strum",
+    "role": "Hook instrument",
+    "options": [
+     {
+      "n": "The same guitar, strummed",
+      "where": "Record your own guitar.",
+      "why": "The simplest lift from verse to hook."
+     },
+     {
+      "n": "Piano chords",
+      "where": "Library › Piano.",
+      "why": "A bigger, fuller hook."
+     },
+     {
+      "n": "Electric piano chords",
+      "where": "Library › Vintage Electric Piano.",
+      "why": "Soft lift; leaves the top end free."
+     },
+     {
+      "n": "Muted electric guitar",
+      "where": "Record it, or Library › Guitar.",
+      "why": "Adds rhythm without adding drums."
+     }
     ]
    },
    {
-    "name": "Flute",
+    "name": "Answer melody",
     "family": "melodic",
-    "note": "the one Indian signature sound",
     "regions": [
      {
       "section": "brk",
@@ -321,12 +407,70 @@ window.SR_MY_SONGS = [
       "start": 70,
       "len": 1
      }
+    ],
+    "id": "answer",
+    "role": "Answer melody",
+    "options": [
+     {
+      "n": "Clean electric guitar",
+      "where": "Record it, or Library › Guitar. Add a little delay.",
+      "why": "Sits above a baritone voice and contrasts with the acoustic guitar."
+     },
+     {
+      "n": "Your own voice, hummed or “ooh”",
+      "where": "Record it yourself.",
+      "why": "The intro already hums the tune, so the song answers itself."
+     },
+     {
+      "n": "Whistle",
+      "where": "Record it yourself.",
+      "why": "Costs nothing and people remember it."
+     },
+     {
+      "n": "Chopped piece of your own hook",
+      "where": "Drag one sung word into Quick Sampler and play it on the keys.",
+      "why": "A current pop sound made only from you."
+     },
+     {
+      "n": "Piano, high octave",
+      "where": "Library › Piano.",
+      "why": "Clear and simple; never fights the voice."
+     },
+     {
+      "n": "Electric piano",
+      "where": "Library › Vintage Electric Piano.",
+      "why": "Soft bell-like answer."
+     },
+     {
+      "n": "Soft synth lead",
+      "where": "Library › Synthesizer › Lead, or Alchemy.",
+      "why": "Thousands of presets; pick one with a slow, soft start."
+     },
+     {
+      "n": "Strings line",
+      "where": "Library › Studio Strings.",
+      "why": "A film-song feel."
+     },
+     {
+      "n": "Sarangi, harmonium or sitar",
+      "where": "Search the Library and the Loop browser. I could not confirm these ship with Logic.",
+      "why": "An Indian colour, if you want one."
+     },
+     {
+      "n": "Flute",
+      "where": "Library › Orchestral.",
+      "why": "The earlier plan. You said it is not your sound."
+     },
+     {
+      "n": "Leave it out",
+      "where": "",
+      "why": "Fewer parts leave more room for your voice."
+     }
     ]
    },
    {
     "name": "Pad or strings",
     "family": "melodic",
-    "note": "one soft sound, not both",
     "regions": [
      {
       "section": "h1",
@@ -355,6 +499,45 @@ window.SR_MY_SONGS = [
       "start": 53,
       "len": 16,
       "soft": false
+     }
+    ],
+    "id": "pad",
+    "role": "Soft bed",
+    "options": [
+     {
+      "n": "Warm synth pad",
+      "where": "Library › Synthesizer › Pad.",
+      "why": "Fills the space quietly."
+     },
+     {
+      "n": "Strings, long notes",
+      "where": "Library › Studio Strings.",
+      "why": "Bigger and more emotional in the final hook."
+     },
+     {
+      "n": "Electric piano, held chords",
+      "where": "Library › Vintage Electric Piano.",
+      "why": "Warmer and less “synthetic” than a pad."
+     },
+     {
+      "n": "Soft organ",
+      "where": "Library › Vintage B3 Organ.",
+      "why": "A gentle glow under the hook."
+     },
+     {
+      "n": "Stacked “ooh” voices",
+      "where": "Record it yourself.",
+      "why": "A bed made of your own voice."
+     },
+     {
+      "n": "One held note on Sa, like a tanpura",
+      "where": "Hold one note on any pad, or search loops for “drone”.",
+      "why": "Roots the song in the home note."
+     },
+     {
+      "n": "Leave it out",
+      "where": "",
+      "why": "Fewer parts leave more room for your voice."
      }
     ]
    },
@@ -398,12 +581,35 @@ window.SR_MY_SONGS = [
       "len": 16,
       "soft": false
      }
+    ],
+    "id": "bass",
+    "role": "Bass",
+    "options": [
+     {
+      "n": "Electric bass, played with fingers",
+      "where": "Library › Bass, or a Bass Player track.",
+      "why": "Round and human."
+     },
+     {
+      "n": "Sub bass",
+      "where": "Library › Synthesizer › Bass.",
+      "why": "Finneas lets the sub do the low end. Keep it simple."
+     },
+     {
+      "n": "Upright bass",
+      "where": "Library › Bass.",
+      "why": "Woody and acoustic; suits a small arrangement."
+     },
+     {
+      "n": "Leave it out: the guitar's low strings do it",
+      "where": "",
+      "why": "Smallest arrangement."
+     }
     ]
    },
    {
     "name": "Shaker and soft kick",
     "family": "drums",
-    "note": "light percussion, from verse 2",
     "regions": [
      {
       "section": "v2",
@@ -433,6 +639,45 @@ window.SR_MY_SONGS = [
       "start": 53,
       "len": 16,
       "soft": false
+     }
+    ],
+    "id": "perc",
+    "role": "Percussion",
+    "options": [
+     {
+      "n": "Shaker and soft kick",
+      "where": "Library › Percussion and Drum Kit, or loops.",
+      "why": "Movement without a full drum kit."
+     },
+     {
+      "n": "Cajon or hand percussion",
+      "where": "Library › Percussion, or search loops for “cajon”.",
+      "why": "Sounds like a person in the room."
+     },
+     {
+      "n": "Tabla",
+      "where": "Loop browser: search “tabla”.",
+      "why": "An Indian pulse instead of a drum kit."
+     },
+     {
+      "n": "Brushed drum kit",
+      "where": "Add a Drummer track and pick a soft style.",
+      "why": "Gentle and live."
+     },
+     {
+      "n": "Lo-fi electronic kit",
+      "where": "Library › Electronic Drum Kit.",
+      "why": "A bedroom-pop feel."
+     },
+     {
+      "n": "Finger snaps and claps",
+      "where": "Record it yourself.",
+      "why": "Tiny, human, and very Reels-friendly."
+     },
+     {
+      "n": "Leave it out",
+      "where": "",
+      "why": "Fewer parts leave more room for your voice."
      }
     ]
    }
@@ -498,12 +743,12 @@ window.SR_MY_SONGS = [
     "to": "year/lane-acoustic"
    },
    {
-    "t": "3 to 5 main sounds. Here: guitar, pad, flute, bass, light percussion.",
+    "t": "3 to 5 main sounds. Here: guitar, pad, answer melody, bass, light percussion.",
     "src": "Path step p3",
     "to": "path/p3"
    },
    {
-    "t": "One Indian signature sound that plays the hook motif or answers the voice. Here: the flute.",
+    "t": "One signature sound that plays the hook motif or answers the voice. The Path suggests an Indian one; here it is your choice from the list.",
     "src": "Path step p5",
     "to": "path/p5"
    },
@@ -564,7 +809,7 @@ window.SR_MY_SONGS = [
     "id": "a-r-rahman",
     "name": "A.R. Rahman",
     "does": "Melody is the core. He checks that a tune can stand alone, and says feel matters more than knowing chords or ragas.",
-    "use": "Sing the hook with no music before you build anything. Give the flute your hook tune, not a new one.",
+    "use": "Sing the hook with no music before you build anything. Whatever plays the answer melody, give it your hook tune, not a new one.",
     "sources": [
      [
       "The Week",
@@ -580,7 +825,7 @@ window.SR_MY_SONGS = [
     "id": "yo-yo-honey-singh",
     "name": "Yo Yo Honey Singh",
     "does": "Writes from the people and world around him: he watches closely and takes mental notes. He sometimes brings a traditional instrument back with a modern twist.",
-    "use": "Your hook is already something a person would say: तेरी ही बातें. Keep it that plain. The flute over a modern pad and bass is the same kind of twist.",
+    "use": "Your hook is already something a person would say: तेरी ही बातें. Keep it that plain. If you pick sarangi or harmonium for the answer melody, put it over a modern pad and bass: the same kind of twist.",
     "sources": [
      [
       "Curly Tales",
@@ -596,7 +841,7 @@ window.SR_MY_SONGS = [
     "id": "max-martin",
     "name": "Max Martin",
     "does": "A chorus can reuse the same melody and still feel new, because the instruments, drums and voice get bigger. The sound of the words matters, not only the meaning.",
-    "use": "The final hook keeps the same tune and words. Only the layers grow: harmony voice, flute, fuller percussion.",
+    "use": "The final hook keeps the same tune and words. Only the layers grow: harmony voice, answer melody, fuller percussion.",
     "sources": [
      [
       "MusicRadar",
@@ -618,6 +863,33 @@ window.SR_MY_SONGS = [
    }
   ],
   "makers_note": "What each maker does is from the sourced facts in the Makers tab. How to use it in this song is my suggestion.",
+  "ideas": [
+   {
+    "t": "Open with the hook, sung alone",
+    "d": "Drop the intro and start on “तेरी ही बातें” with no music. The hook then arrives at 0:00, not 0:33."
+   },
+   {
+    "t": "Put a real sound from the story under the intro",
+    "d": "Record the park at evening on your phone. Sound On Sound reports that Finneas used recorded everyday noises on Billie Eilish's first album."
+   },
+   {
+    "t": "Go silent for the last “शामें ढल जाती”",
+    "d": "Stop every instrument for that one line, then let one chord ring."
+   },
+   {
+    "t": "Make the answer melody out of your own voice",
+    "d": "Chop one sung word of the hook and play it as an instrument. No extra player, and nobody else has that sound."
+   },
+   {
+    "t": "Strip the bridge to voice and one soft bed",
+    "d": "No guitar at all for 6 bars, so the final hook feels twice as big."
+   },
+   {
+    "t": "Sing verse 2's first line almost spoken",
+    "d": "“इतने लोगों में, तू ही थी वहाँ” as near-speech pulls the listener close before the tune returns."
+   }
+  ],
+  "ideas_note": "These are my ideas, not rules from the roadmap. Try any of them on the demo and keep what gives you a feeling.",
   "total_bars": 70,
   "bar_seconds": 2.376237623762376,
   "length_seconds": 166.33663366336634,

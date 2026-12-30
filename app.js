@@ -20,13 +20,14 @@
 
   // ---- saved state (this browser only) and view state ----------------------------------------
   const KEY = "song-roadmap-v1";
-  const state = { done: {}, track: "", songs: 0, seed: {} };
+  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {} };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
     if (saved.done && typeof saved.done === "object") state.done = saved.done;
     if (saved.track === "once" || saved.track === "song") state.track = saved.track;
     state.songs = Number(saved.songs) || 0;
     if (saved.seed && typeof saved.seed === "object") state.seed = saved.seed;
+    if (saved.pick && typeof saved.pick === "object") state.pick = saved.pick;
   } catch (e) { /* storage is blocked or holds bad data: start empty */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
 
@@ -775,6 +776,27 @@
     ${cur != null && notes[cur] ? `<p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">Stage ${cur}</span>${esc(notes[cur])}</p>` : ""}`;
   }
 
+  // sound picker: each part offers choices; the pick is saved in this browser
+  const pickKey = (s, t) => s.slug + ":" + t.id;
+  function picked(s, t) {
+    if (!t.options || !t.options.length) return null;
+    const i = Number(state.pick[pickKey(s, t)]) || 0;
+    return t.options[i] || t.options[0];
+  }
+  const isOut = o => !!o && /^leave it out/i.test(o.n);
+  function soundPicker(s) {
+    const parts = s.tracks.filter(t => t.options && t.options.length);
+    if (!parts.length) return "";
+    return `<h3 class="mt-8 font-semibold">Choose your sounds</h3>
+      <p class="sub">Nothing here is fixed. Pick one sound for each part and the chart follows. Your picks are saved in this browser.</p>
+      <ul class="mt-3 divide-y divide-line rounded-xl border border-line">${parts.map(t => { const o = picked(s, t), k = pickKey(s, t), cur = t.options.indexOf(o);
+        return `<li class="grid gap-2 p-4 md:grid-cols-[9rem_minmax(0,17rem)_minmax(0,1fr)] md:items-start md:gap-4">
+          <label class="text-sm font-semibold md:pt-2" for="pick-${esc(t.id)}">${esc(t.role || t.name)}</label>
+          <select id="pick-${esc(t.id)}" class="field" data-chg="pick" data-k="${esc(k)}" data-fk="pick-${esc(t.id)}">${t.options.map((x, i) => `<option value="${i}"${i === cur ? " selected" : ""}>${esc(x.n)}</option>`).join("")}</select>
+          <p class="min-w-0 text-sm leading-relaxed">${esc(o.why || "")}${o.where ? `<span class="mt-0.5 block text-dim">${esc(o.where)}</span>` : ""}</p></li>`; }).join("")}</ul>
+      <p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">In Logic Pro</span>Press Y to open the Library and O to open the loops. Apple lists 5,953 patches, 13,552 loops and 3,556 Alchemy presets, so each choice above has many versions to try. More sounds download from Logic Pro, Sound Library. ${srcLink("Apple, Logic Pro specs", "https://www.apple.com/logic-pro/specs/")}. The counts can differ in your version.</p>`;
+  }
+
   function songMap(s, full) {
     const W = full ? 30 : 22;
     const N = s.total_bars, rows = s.tracks.length + 2, bar = s.bar_seconds;
@@ -783,10 +805,10 @@
     const heads = s.sections.map(x => `<div class="z-[1] min-w-0 px-1 py-1.5" style="${col(x.start, x.bars)};grid-row:1" data-tip="${esc(x.name + ": bars " + x.start + " to " + (x.start + x.bars - 1) + ", starts " + mmss(x.time))}">
       <span class="block truncate text-sm font-semibold">${esc(x.name)}</span><span class="block truncate text-xs tabular-nums text-dim">${mmss(x.time)}</span></div>`).join("");
     const lanes = s.tracks.map((t, r) => {
-      const f = FAM[t.family] || FAM.melodic;
-      return `<div class="sticky left-0 z-10 flex min-w-0 items-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium" style="grid-column:1;grid-row:${r + 2}"><span class="truncate"${t.note ? ` data-tip="${esc(t.note)}" tabindex="0"` : ""}>${esc(t.name)}</span></div>
+      const f = FAM[t.family] || FAM.melodic, o = picked(s, t), out = isOut(o), nm = o ? (out ? (t.role || t.name) : o.n) : t.name;
+      return `<div class="sticky left-0 z-10 flex min-w-0 flex-col justify-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium leading-tight" style="grid-column:1;grid-row:${r + 2}" data-tip="${esc((t.role ? t.role + ": " : "") + nm + (out ? " (left out)" : ""))}"><span class="truncate${out ? " text-dim line-through" : ""}">${esc(t.role || t.name)}</span>${o && !out ? `<span class="truncate text-[11px] font-normal text-dim">${esc(o.n)}</span>` : ""}${out ? '<span class="text-[11px] font-normal text-dim">Left out</span>' : ""}</div>
         <div class="border-t border-line" style="grid-column:2/-1;grid-row:${r + 2}"></div>
-        ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1.5 ${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(t.name + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[13px] leading-5">${g.len * W >= 50 ? hi(g.label) : ""}</span></div>`).join("")}`;
+        ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1.5 ${out ? "opacity-25 " : ""}${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(nm + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[13px] leading-5">${g.len * W >= 50 ? hi(g.label) : ""}</span></div>`).join("")}`;
     }).join("");
     const energy = `<div class="sticky left-0 z-10 flex items-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium" style="grid-column:1;grid-row:${rows}">Energy</div>
       <div class="border-t border-line" style="grid-column:2/-1;grid-row:${rows}"></div>
@@ -853,6 +875,7 @@
     const allK = "sg:" + s.slug + ":steps", allOpen = ui.open.has(allK);
     const mapBody = () => `<ul class="flex flex-wrap gap-2">${checks.map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
       ${songMap(s)}
+      ${soundPicker(s)}
       ${more(s, "sections", "Section by section", () => songSections(s))}
       ${(s.basis || []).length ? more(s, "basis", "Where this arrangement comes from", () => `<ul class="mt-3 divide-y divide-line rounded-xl border border-line">${s.basis.map(b => `<li class="grid gap-1 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-4"><span class="text-[15px] leading-relaxed">${esc(b.t)}</span><span class="text-sm text-dim">${b.to ? siteLink(b.to, b.src) : esc(b.src || "")}</span></li>`).join("")}</ul>${s.basis_note ? myView(s.basis_note, "mt-3") : ""}`) : ""}
       ${(s.notes || []).length ? more(s, "notes", plural(s.notes.length, "production note"), () => `<ul class="mt-3 grid gap-3 sm:grid-cols-2">${s.notes.map(n => `<li class="rounded-xl border border-line p-4"><h4 class="font-medium">${esc(n.title)}</h4><p class="mt-1.5 text-sm leading-relaxed text-dim">${esc(n.text)}</p></li>`).join("")}</ul>`) : ""}`;
@@ -878,12 +901,13 @@
       </section>
 
       <div class="mt-4 space-y-3">
-        ${fold(s, "sec-map", "Arrangement map", `${s.total_bars} bars${SEP}${mmss(s.length_seconds)}${SEP}${plural(s.tracks.length, "part")}${SEP}${bad.length ? esc(bad[0].label.toLowerCase() + " at " + bad[0].value + " is over the target") : "all checks pass"}`, mapBody)}
+        ${fold(s, "sec-map", "Arrangement map", `${s.total_bars} bars${SEP}${mmss(s.length_seconds)}${SEP}${plural(s.tracks.filter(t => !isOut(picked(s, t))).length, "part")}${SEP}${bad.length ? esc(bad[0].label.toLowerCase() + " at " + bad[0].value + " is over the target") : "all checks pass"}`, mapBody)}
         ${(s.makers || []).length ? fold(s, "sec-makers", "Research: what the makers do", esc(s.makers.slice(0, 3).map(m => m.name).join(", ")) + (s.makers.length > 3 ? " and " + (s.makers.length - 3) + " more" : "") + ". One habit each, and how this song uses it.", () => `<ul class="divide-y divide-line">${s.makers.map(m => `<li class="grid gap-2 py-4 first:pt-0 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-5">
           <a class="font-semibold hover:underline" href="#makers/${esc(m.id)}">${esc(m.name)}</a>
           <div class="min-w-0"><p class="text-[15px] leading-relaxed"><span class="eyebrow mb-0.5 block">What they do</span>${esc(m.does)}</p>
             <p class="mt-1 text-xs text-dim">${(m.sources || []).length ? "Source: " + m.sources.map(x => srcLink(x[0], x[1])).join(SEP) + SEP : ""}<a class="link" href="#makers/${esc(m.id)}">All facts on ${esc(m.name)}</a></p></div>
           <p class="take min-w-0 leading-relaxed"><span class="eyebrow mb-0.5 block">Use it here</span>${hi(m.use)}</p></li>`).join("")}</ul>${s.makers_note ? myView(s.makers_note, "mt-2") : ""}`) : ""}
+        ${(s.ideas || []).length ? fold(s, "sec-ideas", "Ideas outside the plan", plural(s.ideas.length, "idea") + " to try on the demo. Keep what gives you a feeling.", () => `<ul class="divide-y divide-line">${s.ideas.map(x => `<li class="py-3 first:pt-0"><p class="font-medium">${hi(x.t)}</p><p class="mt-0.5 text-[15px] leading-relaxed text-dim">${hi(x.d)}</p></li>`).join("")}</ul>${s.ideas_note ? myView(s.ideas_note, "mt-2") : ""}`) : ""}
         ${fold(s, "sec-lyrics", "Lyrics", plural((s.lyrics || []).length, "section") + ". Chords and notes on request.", lyrBody)}
         ${fold(s, "sec-brief", "Brief", toFill ? plural(toFill, "line") + " still to fill" : "Complete", briefBody)}
         ${(s.open || []).length ? fold(s, "sec-open", "Open questions", plural(s.open.length, "question") + ". The key comes first.", () => `<ul class="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">${s.open.map(q => `<li>${esc(q)}</li>`).join("")}</ul>`) : ""}
@@ -1023,6 +1047,7 @@
   };
   const CHG = {
     done: el => setDone(el.dataset.id, el.checked),
+    pick: el => { state.pick[el.dataset.k] = Number(el.value) || 0; save(); render(); },
     fstart: el => { ui.fStart = el.value; renderSongs(); },
     fspread: el => { ui.fSpread = el.value; renderSongs(); },
     topic: el => { ui.topic = el.value; render(); },
