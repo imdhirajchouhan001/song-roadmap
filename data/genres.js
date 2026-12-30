@@ -237,8 +237,8 @@ window.SR_GENRES = {
      "Billie Eilish"
     ],
     [
-     "when the party's over",
-     "Billie Eilish"
+     "Pretty Girl",
+     "Clairo"
     ],
     [
      "Ocean Eyes",
@@ -265,8 +265,8 @@ window.SR_GENRES = {
    "fam": "pop",
    "name": "K-pop",
    "bpm": [
-    100,
-    130
+    95,
+    135
    ],
    "use": "Polished dance production. Sections change sound often; big stacked vocals.",
    "songs": [
@@ -587,8 +587,8 @@ window.SR_GENRES = {
      "Metallica"
     ],
     [
-     "Iron Man",
-     "Black Sabbath"
+     "The Trooper",
+     "Iron Maiden"
     ]
    ],
    "parts": {
@@ -921,8 +921,8 @@ window.SR_GENRES = {
      "Post Malone and Swae Lee"
     ],
     [
-     "Softly",
-     "Karan Aujla and Ikky"
+     "rockstar",
+     "Post Malone ft. 21 Savage"
     ],
     [
      "Hotline Bling",
@@ -960,7 +960,7 @@ window.SR_GENRES = {
     ],
     [
      "Luv(sic) Part 3",
-     "Nujabes"
+     "Nujabes ft. Shing02"
     ],
     [
      "Aruarian Dance",
@@ -1191,8 +1191,8 @@ window.SR_GENRES = {
      "Daniel Caesar ft. H.E.R."
     ],
     [
-     "Excuses",
-     "AP Dhillon"
+     "We Belong Together",
+     "Mariah Carey"
     ],
     [
      "Adorn",
@@ -2365,8 +2365,8 @@ window.SR_GENRES = {
      "Bob Marley and the Wailers"
     ],
     [
-     "Three Little Birds",
-     "Bob Marley and the Wailers"
+     "Pressure Drop",
+     "Toots and the Maytals"
     ],
     [
      "Could You Be Loved",
@@ -2450,7 +2450,7 @@ window.SR_GENRES = {
     ],
     [
      "Burbujas de Amor",
-     "Juan Luis Guerra"
+     "Juan Luis Guerra y 4.40"
     ]
    ],
    "parts": {
@@ -2942,7 +2942,7 @@ window.SR_GENRES = {
    "songs": [
     [
      "Kun Faya Kun",
-     "A.R. Rahman"
+     "A.R. Rahman, Javed Ali and Mohit Chauhan"
     ],
     [
      "Tumhe Dillagi",
@@ -2983,16 +2983,16 @@ window.SR_GENRES = {
      "Panjabi MC"
     ],
     [
-     "Brown Rang",
-     "Yo Yo Honey Singh"
+     "Tootak Tootak Tootiyan",
+     "Malkit Singh"
     ],
     [
      "Tunak Tunak Tun",
      "Daler Mehndi"
     ],
     [
-     "Lover",
-     "Diljit Dosanjh"
+     "Bolo Ta Ra Ra",
+     "Daler Mehndi"
     ]
    ],
    "parts": {
@@ -3022,7 +3022,7 @@ window.SR_GENRES = {
     ],
     [
      "Excuses",
-     "AP Dhillon"
+     "AP Dhillon, Gurinder Gill and Intense"
     ],
     [
      "Softly",
@@ -3288,7 +3288,7 @@ window.SR_GENRES = {
     ],
     [
      "Vaathi Coming",
-     "Anirudh Ravichander"
+     "Anirudh Ravichander and Gana Balachandar"
     ],
     [
      "Arabic Kuthu",
@@ -3359,7 +3359,7 @@ window.SR_GENRES = {
      "Mariya Takeuchi"
     ],
     [
-     "Stay with Me",
+     "Mayonaka no Door (Stay with Me)",
      "Miki Matsubara"
     ],
     [
