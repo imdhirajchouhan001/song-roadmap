@@ -31,3 +31,20 @@ the singer. The footer of the page lists what was checked and what was not.
 Song credits and many story facts come from Wikipedia, licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The list of songs is as of 22 December 2026.
 Every other fact links to its source on the page. Nothing here promises a chart place or an award.
+
+## My songs
+
+The **My songs** tab shows each song being made: its stage, next steps, arrangement map, lyrics and brief.
+Addresses: `#songs` for the list, `#songs/<slug>` for one song, `#songs/<slug>/sec-map` for a part of its page.
+
+The data is `data/my-songs.js`. Do not edit it by hand. It is written from the song folders in the
+`music-mentor` repo:
+
+```bash
+# in the music-mentor repo, with this repo cloned next to it
+uv run skills/music-mentor/scripts/arrangement_map.py songs/<song>/production/arrangement.json --site ../song-roadmap
+```
+
+That adds the song, or updates it if its `slug` is already there, and keeps the other songs. Then commit and
+push this repo. When `app.js` or a data file changes, raise the `?v=` number on its script tag in `index.html`
+so browsers load the new file.

@@ -10,7 +10,7 @@
   }
 
   const P = SR.path, M = SR.meta, PH = M.ph, G = SR.goal;
-  const TABS = [["path", "Path"], ["year", "5 songs"], ["top100", "Top 100"], ["makers", "Makers"], ["mind", "Mind"], ["goal", "Big goal"]];
+  const TABS = [["path", "Path"], ["songs", "My songs"], ["year", "5 songs"], ["top100", "Top 100"], ["makers", "Makers"], ["mind", "Mind"], ["goal", "Big goal"]];
   const SEP = ' <span aria-hidden="true">·</span> ';
   const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ESC[c]);
@@ -30,7 +30,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
 
   const ui = { tab: "path", open: new Set(), table: new Set(), stage: "write", stageN: 8, q: "", fStart: "", fSpread: "",
-               region: "all", kind: "all", topic: "" };
+               region: "all", kind: "all", topic: "", song: "", chords: true };
   const flip = (set, k) => { if (set.has(k)) set.delete(k); else set.add(k); };
 
   // ---- icons and small parts --------------------------------------------------------------------
@@ -109,7 +109,7 @@
         <div class="mt-3 flex flex-wrap items-center gap-2">
           <button type="button" class="btn" data-act="done" data-id="${nx.s.id}" data-fk="hero-done">${I.check}Mark done</button>
           <button type="button" class="btn-ghost" data-act="show" data-id="${nx.s.id}" data-fk="hero-show">Show in the path</button>
-          ${t === "song" ? '<button type="button" class="btn-ghost sm:ml-auto" data-act="newsong" data-fk="newsong">Start a new song</button>' : ""}
+          ${t === "song" ? '<a class="btn-ghost" href="#songs">My songs</a><button type="button" class="btn-ghost sm:ml-auto" data-act="newsong" data-fk="newsong">Start a new song</button>' : ""}
         </div>`;
     } else if (t === "once") {
       body = `<h2 class="mt-5 text-xl font-semibold tracking-tight sm:text-2xl">Learn and set up are done</h2>
@@ -618,7 +618,7 @@
   }
 
   function viewYear() {
-    const n = Y.now, ind = Y.india;
+    const n = Y.now, ind = Y.india, song1 = (window.SR_MY_SONGS || []).find(x => x.n === 1);
     const toc = [["sec-now", "Song 1 now"], ["sec-lanes", "The five lanes"], ["sec-cal", "Calendar"], ["sec-makers", "The makers"], ["sec-india", "India in 2026"], ["sec-after", "After song 5"]];
     const MK = "md:grid md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,18rem)] md:gap-5";
     return `<h1 class="h1">${esc(Y.head.title)}</h1>
@@ -641,6 +641,7 @@
           <ol class="mt-2 divide-y divide-line border-y border-line">${n.todo.map(t => `<li class="grid gap-1 py-3 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:gap-4"><span class="text-sm font-semibold tabular-nums sm:pt-0.5">${esc(t.by)}</span>
             <div class="min-w-0"><p class="text-[15px] leading-relaxed">${esc(t.t)}</p><p class="mt-0.5 text-xs text-dim">Path step: ${stepLink(t.to)}</p></div></li>`).join("")}</ol>
           <p class="take mt-4 leading-relaxed"><span class="eyebrow mr-2">Rule</span>${esc(n.rule)}</p>
+          ${song1 ? `<p class="mt-4"><a class="btn-ghost" href="#songs/${esc(song1.slug)}">Open the plan for ${esc(song1.title)}</a></p>` : ""}
         </div>
       </section>
 
@@ -697,15 +698,179 @@
       </section>`;
   }
 
+  // ---- my songs ---------------------------------------------------------------------------------
+  // data/my-songs.js is written by arrangement_map.py --site in the music-mentor repo, one entry per song.
+  const MY = Array.isArray(window.SR_MY_SONGS) ? window.SR_MY_SONGS : [];
+  const STG = P.phases.filter(p => p.n !== null);
+  const ST = { done: "Done", partial: "Part done", early: "Early draft", missing: "Not started" };
+  const FAM = {
+    vocal: ["border-g1/60 bg-g1/25", "border-g1/50 bg-g1/10", "Voice"], guitar: ["border-g2/60 bg-g2/25", "border-g2/50 bg-g2/10", "Guitar"],
+    melodic: ["border-g3/60 bg-g3/25", "border-g3/50 bg-g3/10", "Melody"], low: ["border-g5/60 bg-g5/25", "border-g5/50 bg-g5/10", "Bass"],
+    drums: ["border-g4/60 bg-g4/25", "border-g4/50 bg-g4/10", "Percussion"],
+  };
+  const hi = s => `<span lang="hi">${esc(s)}</span>`;
+  const stageOf = s => STG.find(p => p.n === (s.roadmap && s.roadmap.current)) || null;
+  const stState = (s, n) => (s.roadmap && s.roadmap.status && s.roadmap.status[n]) || "missing";
+  const songNext = s => (s.next || [])[0] || null;
+  const pathStep = id => { const x = flat.find(f => f.s.id === id); return x ? x.s : null; };
+  const siteLink = (to, text) => `<a class="link" href="#${esc(to)}">${esc(text)}</a>`;
+  const laneOf = s => Y.lanes.find(l => l.id === s.lane) || null;
+
+  function songCard(s) {
+    const st = stageOf(s), nx = songNext(s), ln = laneOf(s);
+    return `<li class="card p-4 sm:p-5">
+      <div class="flex items-start gap-3">${s.n ? `<span class="badge">${esc(s.n)}</span>` : ""}
+        <div class="min-w-0 flex-1"><h2 class="text-lg font-semibold tracking-tight"><a class="hover:underline" href="#songs/${esc(s.slug)}">${hi(s.title_display || s.title)}</a></h2>
+          <p class="text-sm text-dim">${s.title_display ? esc(s.title) + SEP : ""}${ln ? esc(ln.name) : ""}</p></div>
+        ${st ? `<span class="pill shrink-0">Stage ${st.n} of 17${SEP}${esc(st.name)}</span>` : ""}</div>
+      ${s.state ? `<p class="mt-3 text-[15px] leading-relaxed">${esc(s.state)}</p>` : ""}
+      ${nx ? `<p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">Next</span>${esc(nx.t)}</p>` : ""}
+      <div class="mt-4 flex flex-wrap items-center gap-2"><a class="btn" href="#songs/${esc(s.slug)}">Open the song plan</a>
+        <span class="text-xs text-dim">${esc(mmss(s.length_seconds))} planned${SEP}${esc(s.bpm)} BPM${s.updated ? SEP + "updated " + esc(s.updated) : ""}</span></div>
+    </li>`;
+  }
+
+  function songsHome() {
+    return `<h1 class="h1">My songs</h1>
+      <p class="lede">Each song you are making, with its stage, next steps, lyrics and arrangement map. The path, the lanes and the research are in the other tabs.</p>
+      ${MY.length ? `<ol class="mt-6 space-y-3">${MY.map(songCard).join("")}</ol>` : `<p class="card mt-6 p-5 text-dim">No songs yet.</p>`}
+      <section class="mt-12" aria-labelledby="add-h">
+        <h2 id="add-h" class="h2">Add or update a song</h2>
+        <p class="sub">Songs are not typed in here. They come from your song folders in the music-mentor repo.</p>
+        <ol class="card mt-4 list-decimal space-y-2 p-5 pl-9 text-[15px] leading-relaxed">
+          <li>Open a Claude session on the music-mentor repo.</li>
+          <li>Say: “Add my new song to the Song Roadmap site”, or “Update Teri Hi Baatein on the site”.</li>
+          <li>Claude fills the song folder, runs the arrangement map tool with the site option, and pushes. The song then shows here.</li>
+        </ol>
+      </section>`;
+  }
+
+  function songStages(s) {
+    const cur = s.roadmap ? s.roadmap.current : null, notes = (s.roadmap && s.roadmap.notes) || {};
+    return `<ol class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-6">${STG.map(p => {
+      const state = stState(s, p.n), here = p.n === cur;
+      const mark = state === "done" ? `<span class="text-good">${I.check}</span>` : "";
+      return `<li><a href="#path/phase-${p.id}" class="card flex h-full flex-col p-3 hover:bg-panel2${here ? " !border-ink" : ""}"${notes[p.n] ? ` data-tip="${esc(notes[p.n])}"` : ""}>
+        <span class="flex items-center justify-between gap-1 text-xs tabular-nums text-dim"><span>Stage ${p.n}</span>${mark}</span>
+        <span class="mt-0.5 text-sm font-medium leading-snug">${esc(p.name)}</span>
+        <span class="mt-auto pt-2 text-xs ${here ? "font-semibold text-ink" : "text-dim"}">${here ? "You are here" : ST[state] || ST.missing}</span></a></li>`;
+    }).join("")}</ol>
+    ${cur != null && notes[cur] ? `<p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">Stage ${cur}</span>${esc(notes[cur])}</p>` : ""}`;
+  }
+
+  function songMap(s) {
+    const N = s.total_bars, rows = s.tracks.length + 2, bar = s.bar_seconds;
+    const col = (start, len) => `grid-column:${start + 1}/span ${len}`;
+    const stripes = s.sections.map((x, i) => `<div class="${i % 2 ? "bg-panel2/60 " : ""}border-l border-line" style="${col(x.start, x.bars)};grid-row:1/${rows + 1}"></div>`).join("");
+    const heads = s.sections.map(x => `<div class="z-[1] min-w-0 px-1 py-1.5" style="${col(x.start, x.bars)};grid-row:1" data-tip="${esc(x.name + ": bars " + x.start + " to " + (x.start + x.bars - 1) + ", starts " + mmss(x.time))}">
+      <span class="block truncate text-xs font-semibold">${esc(x.name)}</span><span class="block truncate text-[11px] tabular-nums text-dim">${mmss(x.time)}</span></div>`).join("");
+    const lanes = s.tracks.map((t, r) => {
+      const f = FAM[t.family] || FAM.melodic;
+      return `<div class="sticky left-0 z-10 flex min-w-0 items-center border-r border-t border-line bg-panel px-2 text-xs font-medium" style="grid-column:1;grid-row:${r + 2}"><span class="truncate"${t.note ? ` data-tip="${esc(t.note)}" tabindex="0"` : ""}>${esc(t.name)}</span></div>
+        <div class="border-t border-line" style="grid-column:2/-1;grid-row:${r + 2}"></div>
+        ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1 ${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(t.name + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[11px] leading-4">${g.len >= 4 ? hi(g.label) : ""}</span></div>`).join("")}`;
+    }).join("");
+    const energy = `<div class="sticky left-0 z-10 flex items-center border-r border-t border-line bg-panel px-2 text-xs font-medium" style="grid-column:1;grid-row:${rows}">Energy</div>
+      <div class="border-t border-line" style="grid-column:2/-1;grid-row:${rows}"></div>
+      ${s.sections.map(x => `<div class="z-[1] flex items-end gap-1 px-1 pb-1" style="${col(x.start, x.bars)};grid-row:${rows}" data-tip="${esc(x.name + ": energy " + x.energy + " of 10")}"><span class="block w-full rounded-sm bg-series" style="height:${x.energy * 3}px"></span><span class="text-[11px] tabular-nums leading-none text-dim">${x.energy}</span></div>`).join("")}`;
+    const fams = [...new Set(s.tracks.map(t => t.family))].filter(k => FAM[k]);
+    return `<div class="card mt-4 overflow-x-auto" tabindex="0" role="group" aria-label="Arrangement map. It scrolls sideways. The same plan is in the list below.">
+        <div class="grid" style="grid-template-columns:7.5rem repeat(${N},12px);grid-template-rows:auto repeat(${s.tracks.length},2rem) 2.75rem;min-width:max-content">
+          <div class="sticky left-0 z-10 flex items-end border-r border-line bg-panel px-2 pb-1.5 text-[11px] text-dim" style="grid-column:1;grid-row:1">${N} bars</div>
+          ${stripes}${heads}${lanes}${energy}
+        </div>
+      </div>
+      <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-dim">${fams.map(k => `<span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded border ${FAM[k][0]}"></span>${FAM[k][2]}</span>`).join("")}
+        <span class="inline-flex items-center gap-1.5"><span class="h-3 w-5 rounded border border-dashed border-base"></span>Dashed: played softly</span><span>One column is one bar, about ${bar.toFixed(1)} seconds.</span></p>`;
+  }
+
+  function songSections(s) {
+    const G = "md:grid md:grid-cols-[3rem_8.5rem_minmax(0,1fr)_minmax(0,1.2fr)_3.5rem] md:gap-4";
+    return `<div class="card mt-4">
+      <div class="eyebrow hidden border-b border-line px-4 py-2 sm:px-5 ${G}" aria-hidden="true"><span>Time</span><span>Section</span><span>You sing</span><span>What plays</span><span class="text-right">Energy</span></div>
+      <ol class="divide-y divide-line">${s.sections.map(x => `<li class="space-y-1 p-4 sm:px-5 md:space-y-0 ${G}">
+        <span class="text-sm tabular-nums text-dim">${mmss(x.time)}</span>
+        <div class="min-w-0"><p class="font-medium leading-snug">${esc(x.name)}</p><p class="text-xs text-dim">${plural(x.bars, "bar")}${x.chords ? SEP + esc(x.chords) : ""}</p></div>
+        <p class="min-w-0 text-[15px] leading-relaxed">${hi(x.cue || "")}</p>
+        <p class="min-w-0 text-[15px] leading-relaxed">${esc(x.plays || "")}</p>
+        <p class="text-sm tabular-nums text-dim md:text-right"><span class="md:hidden">Energy </span>${esc(x.energy)}<span class="md:hidden"> of 10</span></p></li>`).join("")}</ol></div>`;
+  }
+
+  function lyricLine(l) {
+    if (l.say) return `<p class="text-sm italic text-dim">${esc(l.say)}</p>`;
+    const text = l.text.split(/(\[[^\]]+\])/).map(part => (/^\[.+\]$/.test(part)
+      ? (ui.chords ? `<span class="mr-0.5 rounded bg-panel2 px-1 text-xs font-semibold text-accent">${esc(part.slice(1, -1))}</span>` : "")
+      : esc(part))).join("");
+    return `<div>${ui.chords && l.notes ? `<p class="font-mono text-[11px] leading-4 text-dim">${esc(l.notes)}</p>` : ""}<p lang="hi" class="text-[17px] leading-relaxed">${text}</p></div>`;
+  }
+
+  function songPage(s) {
+    const st = stageOf(s), ln = laneOf(s), bad = (s.checks || []).filter(c => !c.ok);
+    const toc = [["sec-next", "Do next"], ["sec-stages", "Stages"], ["sec-map", "Arrangement map"], ["sec-lyrics", "Lyrics"], ["sec-brief", "Brief"]];
+    const tiles = [[st ? "Stage " + st.n + " of 17" : "Not set", st ? st.name : "Stage"], [mmss(s.length_seconds), "Planned length, " + s.total_bars + " bars"], [s.bpm + " BPM", "Tempo"], [s.key || "Not set", "Key"]];
+    return `<p class="text-sm"><a class="link" href="#songs">My songs</a> <span class="text-dim" aria-hidden="true">›</span> <span class="text-dim">${s.n ? "Song " + esc(s.n) : "Song"}</span></p>
+      <h1 class="h1 mt-2">${hi(s.title_display || s.title)}</h1>
+      <p class="lede">${s.title_display ? esc(s.title) + SEP : ""}${ln ? `<a class="link" href="#year/lane-${esc(ln.id)}">${esc(ln.name)}</a>${SEP}` : ""}${esc(s.state || "")}${s.updated ? " Updated " + esc(s.updated) + "." : ""}</p>
+      <dl class="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">${tiles.map(t => `<div class="card flex flex-col-reverse justify-end p-4"><dt class="mt-1 text-sm leading-snug text-dim">${esc(t[1])}</dt><dd class="text-lg font-semibold leading-snug tracking-tight">${esc(t[0])}</dd></div>`).join("")}</dl>
+      <nav class="mt-5 flex flex-wrap gap-2" aria-label="On this page">${toc.map(t => `<a class="chip" href="#songs/${esc(s.slug)}/${t[0]}">${t[1]}</a>`).join("")}</nav>
+
+      <section id="sec-next" class="mt-10" aria-labelledby="next-h">
+        <h2 id="next-h" class="h2">Do next</h2>
+        <p class="sub">In this order. Each one opens its step in the Path.</p>
+        <ol class="card mt-4 divide-y divide-line">${(s.next || []).map((n, i) => { const ps = pathStep(n.step); return `<li class="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3 p-4 sm:px-5"><span class="badge">${i + 1}</span>
+          <div class="min-w-0"><p class="text-[15px] leading-relaxed">${esc(n.t)}</p>${ps ? `<p class="mt-0.5 text-xs text-dim">Path step: ${stepLink(ps)}</p>` : ""}</div></li>`; }).join("")}</ol>
+        ${(s.open || []).length ? `<h3 class="mt-6 font-semibold">Still open</h3><ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">${s.open.map(q => `<li>${esc(q)}</li>`).join("")}</ul>` : ""}
+      </section>
+
+      <section id="sec-stages" class="mt-12" aria-labelledby="stg-h">
+        <h2 id="stg-h" class="h2">Where this song stands</h2>
+        <p class="sub">The 18 stages of the Path, for this song. Set from your song folder, not from the ticks in the Path tab.</p>
+        ${songStages(s)}
+      </section>
+
+      <section id="sec-map" class="mt-12" aria-labelledby="amap-h">
+        <h2 id="amap-h" class="h2">Arrangement map</h2>
+        <p class="sub">Which part plays in which section. ${bad.length ? "One check is over its target." : "All three checks pass."} This is a plan on paper until the demo is recorded.</p>
+        <ul class="mt-4 flex flex-wrap gap-2">${(s.checks || []).map(c => `<li class="pill${c.ok ? "" : " pill-gate"} !text-xs">${c.ok ? `<span class="text-good">${I.check}</span>` : ""}${esc(c.label)} ${esc(c.value)}${SEP}${c.ok ? "target " : "over the target, "}${esc(c.target)}</li>`).join("")}</ul>
+        ${songMap(s)}
+        <h3 class="mt-8 font-semibold">Section by section</h3>
+        ${songSections(s)}
+        ${(s.basis || []).length ? `<h3 class="mt-8 font-semibold">Where this arrangement comes from</h3>
+        <ul class="card mt-3 divide-y divide-line">${s.basis.map(b => `<li class="grid gap-1 p-4 sm:grid-cols-[minmax(0,1fr)_13rem] sm:gap-4 sm:px-5"><span class="text-[15px] leading-relaxed">${esc(b.t)}</span><span class="text-sm text-dim">${b.to ? siteLink(b.to, b.src) : esc(b.src || "")}</span></li>`).join("")}</ul>
+        ${s.basis_note ? myView(s.basis_note, "mt-3") : ""}` : ""}
+        ${(s.notes || []).length ? `<h3 class="mt-8 font-semibold">Production notes</h3>
+        <ul class="mt-3 grid gap-3 sm:grid-cols-2">${s.notes.map(n => `<li class="card p-4"><h4 class="font-medium">${esc(n.title)}</h4><p class="mt-1.5 text-sm leading-relaxed text-dim">${esc(n.text)}</p></li>`).join("")}</ul>` : ""}
+      </section>
+
+      <section id="sec-lyrics" class="mt-12" aria-labelledby="lyr-h">
+        <div class="flex flex-wrap items-end justify-between gap-3"><div><h2 id="lyr-h" class="h2">Lyrics</h2><p class="sub">${esc(s.chords_label || "Chords")}. Change the shapes once the key is set.</p></div>
+          <button type="button" class="btn-mini" data-act="chords" data-fk="chords" aria-pressed="${ui.chords}">${ui.chords ? "Hide chords and notes" : "Show chords and notes"}</button></div>
+        <div class="mt-4 grid gap-3 md:grid-cols-2">${(s.lyrics || []).map(sec => `<div class="card p-4 sm:p-5"><h3 class="eyebrow">${esc(sec.name)}</h3><div class="mt-2 space-y-2">${sec.lines.map(lyricLine).join("")}</div></div>`).join("")}</div>
+      </section>
+
+      <section id="sec-brief" class="mt-12" aria-labelledby="brief-h">
+        <h2 id="brief-h" class="h2">Brief</h2>
+        <p class="sub">From the song's one-page brief. Lines that say “to fill” are still open.</p>
+        <dl class="card mt-4 divide-y divide-line">${(s.brief || []).map(r => `<div class="grid gap-1 p-4 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4 sm:px-5"><dt class="text-sm font-medium text-dim">${esc(r[0])}</dt>
+          <dd class="min-w-0 text-[15px] leading-relaxed">${hi(r[1])}${(r[2] || []).length ? `<ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-dim">${r[2].map(x => `<li>${hi(x)}</li>`).join("")}</ul>` : ""}</dd></div>`).join("")}</dl>
+      </section>`;
+  }
+
+  function viewSongs() {
+    const s = MY.find(x => x.slug === ui.song);
+    return s ? songPage(s) : songsHome();
+  }
+
   // ---- render, routing, events --------------------------------------------------------------------
-  const VIEWS = { path: viewPath, year: viewYear, top100: viewTop, makers: viewMakers, mind: viewMind, goal: viewGoal };
+  const VIEWS = { path: viewPath, songs: viewSongs, year: viewYear, top100: viewTop, makers: viewMakers, mind: viewMind, goal: viewGoal };
   const byFk = fk => main.querySelector('[data-fk="' + (window.CSS && CSS.escape ? CSS.escape(fk) : fk) + '"]');
 
   function render() {
     const a = document.activeElement, fk = a && a.dataset ? a.dataset.fk : null, y = window.scrollY;
     main.innerHTML = VIEWS[ui.tab]();
     document.getElementById("nav").innerHTML = TABS.map(t => `<a class="tab md:h-12" href="#${t[0]}"${t[0] === ui.tab ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("");
-    document.title = TABS.find(t => t[0] === ui.tab)[1] + " · Song Roadmap";
+    const openSong = ui.tab === "songs" && MY.find(x => x.slug === ui.song);
+    document.title = (openSong ? openSong.title + " · " : "") + TABS.find(t => t[0] === ui.tab)[1] + " · Song Roadmap";
     // on a very narrow screen the tab row scrolls sideways: keep the current tab in view
     const nav = document.getElementById("nav"), cur = nav.querySelector("[aria-current]");
     if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - cur.offsetWidth) / 2;
@@ -734,6 +899,12 @@
       if (SR.makers.some(m => m.id === target)) { ui.region = "all"; ui.open.add("mk:" + target); id = "maker-" + target; }
     } else if (ui.tab === "mind") {
       if (SR.mind.some(x => x.id === target)) { ui.kind = "all"; ui.topic = ""; id = "mind-" + target; }
+    } else if (ui.tab === "songs") {
+      // #songs/<song>  or  #songs/<song>/<section on its page>
+      const cut = target.indexOf("/"), slug = cut < 0 ? target : target.slice(0, cut), was = ui.song;
+      ui.song = MY.some(x => x.slug === slug) ? slug : "";
+      if (cut < 0 || !ui.song) { render(); if (was !== ui.song || cut < 0) window.scrollTo(0, 0); return; }
+      id = target.slice(cut + 1);
     } else if (ui.tab === "goal") {
       if (G.facts[target]) id = "fact-" + target;
     }
@@ -755,6 +926,7 @@
     try { h = decodeURIComponent(h); } catch (e) { /* keep the raw text */ }
     const i = h.indexOf("/"), tab = i < 0 ? h : h.slice(0, i), target = i < 0 ? "" : h.slice(i + 1);
     ui.tab = VIEWS[tab] ? tab : "path";
+    if (ui.tab === "songs" && !target) ui.song = "";
     if (target) { goTo(target); return; }
     render();
     if (!first) window.scrollTo(0, 0);
@@ -797,6 +969,7 @@
     morestage: () => { ui.stageN += 8; render(); },
     region: b => { ui.region = b.dataset.id; render(); },
     kind: b => { ui.kind = b.dataset.id; render(); },
+    chords: () => { ui.chords = !ui.chords; render(); },
     clear: () => { ui.q = ""; ui.fStart = ""; ui.fSpread = ""; render(); },
   };
   const CHG = {

@@ -1,0 +1,774 @@
+/* My songs. Written by arrangement_map.py --site in the music-mentor repo, from each song's folder.
+   Edit the song folder and run the tool again; don't edit this file by hand. */
+window.SR_MY_SONGS = [
+ {
+  "title": "Teri Hi Baatein",
+  "title_display": "तेरी ही बातें",
+  "bpm": 101,
+  "beats_per_bar": 4,
+  "key": "Not final: test B, C and D",
+  "bars_per_line": 2,
+  "chords_label": "Chords (written in D)",
+  "roadmap": {
+   "current": 6,
+   "status": {
+    "0": "partial",
+    "1": "done",
+    "2": "partial",
+    "3": "done",
+    "4": "done",
+    "5": "done",
+    "8": "early"
+   },
+   "notes": {
+    "0": "Voice is measured. Sound in 3 words and your listener are still blank in artist-identity.md.",
+    "1": "Real story: the park, the sunset, the chai.",
+    "2": "Brief drafted. Still open: the key, 2 or 3 benchmarks, your listener.",
+    "3": "Hook chosen: तेरी ही बातें.",
+    "4": "Verse, hook and bridge melodies written.",
+    "5": "Lyrics final. Self-check: can you sing it all without reading?",
+    "6": "Next: record 3 rough takes, a cappella or over the loop.",
+    "7": "Hard gate: 5 listeners and a 15-second hook test.",
+    "8": "This map and a 26-second loop exist. Don't build the full beat until Stage 7 passes."
+   }
+  },
+  "sections": [
+   {
+    "id": "intro",
+    "name": "Intro",
+    "bars": 2,
+    "energy": 2,
+    "cue": "Hum the hook tune",
+    "chords": "Bm G | D A",
+    "plays": "Guitar picks the hook tune and you hum along. Nothing else.",
+    "start": 1,
+    "time": 0.0,
+    "hook": false
+   },
+   {
+    "id": "v1",
+    "name": "Verse 1",
+    "bars": 12,
+    "energy": 3,
+    "cue": "तेरी बातों में डूबा मैं यहाँ…",
+    "chords": "G A | D G · G A D",
+    "plays": "Voice and picked guitar only. The words carry it.",
+    "start": 3,
+    "time": 4.752475247524752,
+    "hook": false
+   },
+   {
+    "id": "h1",
+    "name": "Hook",
+    "bars": 8,
+    "energy": 6,
+    "hook": true,
+    "cue": "तेरी ही बातें मुझको बुलाती…",
+    "chords": "Bm G | D A D",
+    "plays": "Guitar switches to strumming. Pad and bass enter. No percussion yet.",
+    "start": 15,
+    "time": 33.26732673267327
+   },
+   {
+    "id": "brk",
+    "name": "Break",
+    "bars": 2,
+    "energy": 4,
+    "cue": "Flute answers with the hook tune",
+    "chords": "D A | D",
+    "plays": "Flute plays the hook tune once over the guitar. Pad and bass rest.",
+    "start": 23,
+    "time": 52.277227722772274,
+    "hook": false
+   },
+   {
+    "id": "v2",
+    "name": "Verse 2",
+    "bars": 12,
+    "energy": 5,
+    "cue": "इतने लोगों में तू ही थी वहाँ…",
+    "chords": "G A | D G · G A D",
+    "plays": "Light percussion enters: shaker and a soft kick. Bass stays, on long notes.",
+    "start": 25,
+    "time": 57.02970297029702,
+    "hook": false
+   },
+   {
+    "id": "h2",
+    "name": "Hook",
+    "bars": 8,
+    "energy": 7,
+    "hook": true,
+    "cue": "तेरी ही बातें मुझको बुलाती…",
+    "chords": "Bm G | D A D",
+    "plays": "Everything from hook 1 plus percussion, and a harmony voice on the line endings.",
+    "start": 37,
+    "time": 85.54455445544554
+   },
+   {
+    "id": "brg",
+    "name": "Bridge",
+    "bars": 8,
+    "energy": 4,
+    "cue": "तू जो मिली, सब मिल गया है…",
+    "chords": "A Bm | G A",
+    "plays": "Percussion and bass drop out. Pad swells under single guitar strums. Both return for the last 2 bars.",
+    "start": 45,
+    "time": 104.55445544554455,
+    "hook": false
+   },
+   {
+    "id": "h3",
+    "name": "Final hook ×2",
+    "bars": 16,
+    "energy": 9,
+    "hook": true,
+    "cue": "तेरी ही बातें मुझको बुलाती…",
+    "chords": "Bm G | D A D",
+    "plays": "Everything, plus the flute answering between lines and a fuller harmony.",
+    "start": 53,
+    "time": 123.56435643564356
+   },
+   {
+    "id": "out",
+    "name": "Outro",
+    "bars": 2,
+    "energy": 2,
+    "cue": "Ends after “शामें ढल जाती”",
+    "chords": "Bm G | D",
+    "plays": "Guitar alone picks the hook tune and lets the last chord ring.",
+    "start": 69,
+    "time": 161.58415841584159,
+    "hook": false
+   }
+  ],
+  "tracks": [
+   {
+    "name": "Lead vocal",
+    "family": "vocal",
+    "regions": [
+     {
+      "section": "intro",
+      "label": "Hum",
+      "soft": true,
+      "start": 1,
+      "len": 2
+     },
+     {
+      "section": "v1",
+      "label": "Verse 1",
+      "start": 3,
+      "len": 12,
+      "soft": false
+     },
+     {
+      "section": "h1",
+      "label": "Hook",
+      "start": 15,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "v2",
+      "label": "Verse 2",
+      "start": 25,
+      "len": 12,
+      "soft": false
+     },
+     {
+      "section": "h2",
+      "label": "Hook",
+      "start": 37,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "brg",
+      "label": "Bridge",
+      "start": 45,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "h3",
+      "label": "Hook, sung twice",
+      "start": 53,
+      "len": 16,
+      "soft": false
+     }
+    ]
+   },
+   {
+    "name": "Harmony vocal",
+    "family": "vocal",
+    "regions": [
+     {
+      "section": "h2",
+      "label": "Line endings",
+      "soft": true,
+      "start": 37,
+      "len": 8
+     },
+     {
+      "section": "h3",
+      "label": "Fuller harmony",
+      "start": 53,
+      "len": 16,
+      "soft": false
+     }
+    ]
+   },
+   {
+    "name": "Guitar, picked",
+    "family": "guitar",
+    "note": "hand-played: this is the song's human feel",
+    "regions": [
+     {
+      "section": "intro",
+      "label": "Hook tune",
+      "start": 1,
+      "len": 2,
+      "soft": false
+     },
+     {
+      "section": "v1",
+      "label": "Picking pattern",
+      "start": 3,
+      "len": 12,
+      "soft": false
+     },
+     {
+      "section": "brk",
+      "label": "Picking",
+      "start": 23,
+      "len": 2,
+      "soft": false
+     },
+     {
+      "section": "v2",
+      "label": "Picking pattern",
+      "start": 25,
+      "len": 12,
+      "soft": false
+     },
+     {
+      "section": "out",
+      "label": "Hook tune",
+      "start": 69,
+      "len": 2,
+      "soft": false
+     }
+    ]
+   },
+   {
+    "name": "Guitar, strummed",
+    "family": "guitar",
+    "note": "the same guitar, strummed: D, DU, UDU",
+    "regions": [
+     {
+      "section": "h1",
+      "label": "D, DU, UDU",
+      "start": 15,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "h2",
+      "label": "D, DU, UDU",
+      "start": 37,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "brg",
+      "label": "Single strums",
+      "soft": true,
+      "start": 45,
+      "len": 8
+     },
+     {
+      "section": "h3",
+      "label": "Full strum",
+      "start": 53,
+      "len": 16,
+      "soft": false
+     }
+    ]
+   },
+   {
+    "name": "Flute",
+    "family": "melodic",
+    "note": "the one Indian signature sound",
+    "regions": [
+     {
+      "section": "brk",
+      "label": "Hook tune",
+      "start": 23,
+      "len": 2,
+      "soft": false
+     },
+     {
+      "section": "h3",
+      "label": "Answers between lines",
+      "soft": true,
+      "start": 53,
+      "len": 16
+     },
+     {
+      "section": "out",
+      "label": "Last note",
+      "soft": true,
+      "from_bar": 1,
+      "start": 70,
+      "len": 1
+     }
+    ]
+   },
+   {
+    "name": "Pad or strings",
+    "family": "melodic",
+    "note": "one soft sound, not both",
+    "regions": [
+     {
+      "section": "h1",
+      "label": "Soft",
+      "soft": true,
+      "start": 15,
+      "len": 8
+     },
+     {
+      "section": "h2",
+      "label": "Soft",
+      "soft": true,
+      "start": 37,
+      "len": 8
+     },
+     {
+      "section": "brg",
+      "label": "Swelling",
+      "start": 45,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "h3",
+      "label": "Full",
+      "start": 53,
+      "len": 16,
+      "soft": false
+     }
+    ]
+   },
+   {
+    "name": "Bass",
+    "family": "low",
+    "regions": [
+     {
+      "section": "h1",
+      "label": "Long notes",
+      "soft": true,
+      "start": 15,
+      "len": 8
+     },
+     {
+      "section": "v2",
+      "label": "Long notes",
+      "soft": true,
+      "start": 25,
+      "len": 12
+     },
+     {
+      "section": "h2",
+      "label": "Full",
+      "start": 37,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "brg",
+      "label": "In",
+      "from_bar": 6,
+      "start": 51,
+      "len": 2,
+      "soft": false
+     },
+     {
+      "section": "h3",
+      "label": "Full",
+      "start": 53,
+      "len": 16,
+      "soft": false
+     }
+    ]
+   },
+   {
+    "name": "Shaker and soft kick",
+    "family": "drums",
+    "note": "light percussion, from verse 2",
+    "regions": [
+     {
+      "section": "v2",
+      "label": "Shaker, soft kick",
+      "soft": true,
+      "start": 25,
+      "len": 12
+     },
+     {
+      "section": "h2",
+      "label": "Fuller",
+      "start": 37,
+      "len": 8,
+      "soft": false
+     },
+     {
+      "section": "brg",
+      "label": "In",
+      "from_bar": 6,
+      "start": 51,
+      "len": 2,
+      "soft": false
+     },
+     {
+      "section": "h3",
+      "label": "Fuller",
+      "start": 53,
+      "len": 16,
+      "soft": false
+     }
+    ]
+   }
+  ],
+  "notes": [
+   {
+    "title": "Set the key before anything else",
+    "text": "As written in D the top note is D4, and your voice report marks D4 to E4 as pressed. The beat loop measured as E major, which pushes the top to E4. Your home is Sa = B. Your year plan suggested F sharp major on 24 December, from an earlier check. A demo take settles it: keep the key where the hook sits in F sharp 3 to B3."
+   },
+   {
+    "title": "Guitar shapes for each key",
+    "text": "Sa = D: open D, G, A, Bm. Sa = C: capo 5 and play G, C, D, Em. Sa = B: capo 4 and play G, C, D, Em. The capo versions swap D for G, G for C, A for D and Bm for Em, so there is no barre chord."
+   },
+   {
+    "title": "Check the bar count",
+    "text": "This map assumes each lyric line takes 2 bars at 101 bpm. Sing one verse line over a click. If it takes 4 bars, double every section length in arrangement.json and run the tool again."
+   },
+   {
+    "title": "What the beat loop has and lacks",
+    "text": "Measured on Project 11: 82% of the energy is below 500 Hz, drums are faint and there is almost nothing above 5 kHz. For this lane, lower the bass, and let a shaker and the guitar supply the missing top end before adding more drums."
+   },
+   {
+    "title": "Leave room for the voice",
+    "text": "Turn the beat down about 6 dB before recording, and trim some 250 to 500 Hz from the chord layer so a baritone vocal is not buried."
+   }
+  ],
+  "slug": "teri-hi-baatein",
+  "n": 1,
+  "lane": "acoustic",
+  "updated": "30 December 2026",
+  "state": "Lyrics and melody are final. Demo takes come next; the key is still open.",
+  "next": [
+   {
+    "t": "Settle the key. Sing the hook with no music at Sa = B, C and D, and at F sharp, which the year plan suggested on 24 December. Keep the key where the top note feels easy.",
+    "step": "m4"
+   },
+   {
+    "t": "Record 3 full demo takes: your voice and one guitar.",
+    "step": "m1"
+   },
+   {
+    "t": "Play the demo on a phone. The plan puts the hook at 0:33, a little past the 30-second mark, so check there is a reason to stay.",
+    "step": "m5"
+   },
+   {
+    "t": "Finish the brief: your listener, 2 or 3 benchmark songs and a success number.",
+    "step": "f2"
+   },
+   {
+    "t": "Send the best take to 5 listeners.",
+    "step": "v1"
+   }
+  ],
+  "basis": [
+   {
+    "t": "Small arrangement: one guitar, one soft pad or strings, light percussion from verse 2.",
+    "src": "Year plan, lane 1 recipe",
+    "to": "year/lane-acoustic"
+   },
+   {
+    "t": "3 to 5 main sounds. Here: guitar, pad, flute, bass, light percussion.",
+    "src": "Path step p3",
+    "to": "path/p3"
+   },
+   {
+    "t": "One Indian signature sound that plays the hook motif or answers the voice. Here: the flute.",
+    "src": "Path step p5",
+    "to": "path/p5"
+   },
+   {
+    "t": "Every section changes something, with an energy number from 1 to 10.",
+    "src": "Path step p2",
+    "to": "path/p2"
+   },
+   {
+    "t": "Leave room for the voice: mute a layer, and if the voice gets clearer, leave it out.",
+    "src": "Path step p4",
+    "to": "path/p4"
+   },
+   {
+    "t": "Keep some human feel. Here: the guitar is played by hand.",
+    "src": "Path step p6",
+    "to": "path/p6"
+   },
+   {
+    "t": "First voice within 5 seconds, hook within 30 seconds, 2:30 to 3:00 long.",
+    "src": "Year plan, lane 1 recipe",
+    "to": "year/lane-acoustic"
+   },
+   {
+    "t": "Strip the music down to what is really needed.",
+    "src": "Rick Rubin, in Makers",
+    "to": "makers/rick-rubin"
+   }
+  ],
+  "basis_note": "The rules above come from your roadmap. The exact bar counts and the point where each part enters are my choices for this song, not from a source.",
+  "open": [
+   "Which key? The song was written in D, the beat loop measured as E major, and the year plan suggested F sharp major.",
+   "Does one lyric line really take 2 bars at 101 bpm?",
+   "Who is the listener, and what is the success number?",
+   "Which 2 or 3 benchmark songs?"
+  ],
+  "total_bars": 70,
+  "bar_seconds": 2.376237623762376,
+  "length_seconds": 166.33663366336634,
+  "checks": [
+   {
+    "label": "First vocal",
+    "value": "0:00",
+    "target": "by 0:05",
+    "ok": true
+   },
+   {
+    "label": "First hook",
+    "value": "0:33",
+    "target": "by 0:30",
+    "ok": false
+   },
+   {
+    "label": "Length",
+    "value": "2:46",
+    "target": "2:30 to 3:00",
+    "ok": true
+   }
+  ],
+  "lyrics": [
+   {
+    "name": "Verse 1",
+    "lines": [
+     {
+      "text": "[G] तेरी बातों में / [A] डूबा मैं यहाँ",
+      "notes": "B B A A B / A A A E A"
+     },
+     {
+      "text": "[D] ढलते सू[G]रज ने / [G] तुझको [A] छुआ [D] था",
+      "notes": "D D C# B F# G / G G F# E D"
+     },
+     {
+      "text": "[D] उड़ती तित[G]ली ने / [G] तुझको [A] छुआ [D] था",
+      "notes": ""
+     },
+     {
+      "text": "[G] ठहरे लम्हों में / [A] जी लूँ मैं ज़रा",
+      "notes": "B B A A B / A A A E A"
+     },
+     {
+      "text": "[D] तेरे का[G]जल ने / [G] मुझको [A] कहा [D] था",
+      "notes": "D D C# B F# G / G G F# E D"
+     },
+     {
+      "text": "[D] झुकती पल[G]कों ने / [G] मुझको [A] कहा [D] था",
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "name": "Hook",
+    "lines": [
+     {
+      "text": "[Bm] तेरी ही [G] बातें / [D] मुझको बु[A]ला[D]ती",
+      "notes": "D D B F# G / D D F# E D"
+     },
+     {
+      "text": "[Bm] तेरी ही [G] बातें / [D] मुझको हँ[A]सा[D]ती",
+      "notes": ""
+     },
+     {
+      "text": "[Bm] तेरी ही [G] बातें / [D] नींदें चु[A]रा[D]ती",
+      "notes": ""
+     },
+     {
+      "text": "[Bm] तेरी आँ[G]खों में / [D] शामें ढल [A] जा[D]ती",
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "name": "Verse 2",
+    "lines": [
+     {
+      "say": "Same tune and chords as Verse 1."
+     },
+     {
+      "text": "[G] इतने लोगों में / [A] तू ही थी वहाँ",
+      "notes": ""
+     },
+     {
+      "text": "[D] हिलते हों[G]ठों ने / [G] कुछ तो [A] कहा [D] था",
+      "notes": ""
+     },
+     {
+      "text": "[D] मेरी धड़[G]कन ने / [G] कुछ तो [A] कहा [D] था",
+      "notes": ""
+     },
+     {
+      "text": "[G] इस ख़ामोशी में / [A] जी लूँ मैं ज़रा",
+      "notes": ""
+     },
+     {
+      "text": "[D] खुलती ज़ुल्[G]फ़ों ने / [G] मुझको [A] छुआ [D] था",
+      "notes": ""
+     },
+     {
+      "text": "[D] तेरी ख़ुश[G]बू ने / [G] मुझको [A] छुआ [D] था",
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "name": "Hook",
+    "lines": [
+     {
+      "say": "As before."
+     }
+    ]
+   },
+   {
+    "name": "Bridge",
+    "lines": [
+     {
+      "text": "[A] तू जो मिली / [A] सब मिल ग[Bm]या है",
+      "notes": "E E C# E / A A G A B"
+     },
+     {
+      "text": "[G] अब क्या माँगूँ / [G] तू मिल ग[A]ई है",
+      "notes": "G G F# G / B B A B C#"
+     },
+     {
+      "text": "[A] सपना कोई / [A] जो चल र[Bm]हा है",
+      "notes": "E E C# E / A A G A B"
+     },
+     {
+      "text": "[G] टूटे न ये / [G] बस ये दु[A]आ है",
+      "notes": "G G F# G / B B A B C#"
+     },
+     {
+      "text": "Hold the last \"है\"; the guitar stops for a beat.",
+      "notes": ""
+     }
+    ]
+   },
+   {
+    "name": "Final hook (twice)",
+    "lines": [
+     {
+      "text": "Ends on \"शामें ढल जाती\".",
+      "notes": ""
+     }
+    ]
+   }
+  ],
+  "brief": [
+   [
+    "One-line story",
+    "I meet her in a park at sunset; she talks, and everything around us goes silent.",
+    []
+   ],
+   [
+    "Core emotion",
+    "fresh, dreamy love. Not sad. \"Is this real?\"",
+    []
+   ],
+   [
+    "Listener",
+    "to fill (also blank in artist/artist-identity.md)",
+    []
+   ],
+   [
+    "Lane / genre",
+    "soft-romantic Hindi pop, acoustic guitar led",
+    []
+   ],
+   [
+    "Language mix",
+    "Hindi",
+    []
+   ],
+   [
+    "Benchmarks (from the Benchmark Finder)",
+    "not picked yet. Candidates already in BENCHMARKS.md are below.",
+    [
+     "Vibe: Baarishein (Anuv Jain): conversational Hindi, tiny arrangement",
+     "Beat / production: Maan Meri Jaan (King): hook-led Hindi pop over a beat",
+     "Vocal delivery: Can't Help Falling in Love (Elvis Presley): baritone warmth on a simple melody"
+    ]
+   ],
+   [
+    "BPM",
+    "101 (measured from the beat loop \"Project 11\"). Key: not final. Sa: B is the target.",
+    [
+     "Composed in D major (Sa = D). Top note is then D4, inside the break zone (pressed at D4 to E4).",
+     "The beat loop measured as E major, which would push the top note to E4.",
+     "Test the hook a cappella with Sa = B, C and D. Then transpose the beat in Logic."
+    ]
+   ],
+   [
+    "Hook range (must be within F#3–B3)",
+    "in D it spans D3 to D4 (outside). With Sa = B it spans B2 to B3. Octave assumed, confirm with a demo.",
+    []
+   ],
+   [
+    "Structure",
+    "Intro → Verse 1 → Hook → Break → Verse 2 → Hook → Bridge → Final hook ×2 → Outro",
+    []
+   ],
+   [
+    "Target length",
+    "2:30–3:00. Planned: 2:46 (70 bars), see production/arrangement-map.md",
+    []
+   ],
+   [
+    "First vocal at (target ≤ 5 s)",
+    "0:00 (hummed hook tune)",
+    []
+   ],
+   [
+    "First hook at (target ≤ 30 s)",
+    "0:33, which is 3 s over. If listeners get bored before the hook at Stage 7, open with the hook.",
+    []
+   ],
+   [
+    "Reels moment (timestamp + lines)",
+    "the hook, 0:33 to 0:52, all four lines",
+    []
+   ],
+   [
+    "What makes it different",
+    "to fill. Strongest candidate: \"हिलते होंठों ने कुछ तो कहा था\" (her lips move, he hears nothing)",
+    []
+   ],
+   [
+    "Success metric",
+    "to fill",
+    []
+   ]
+  ]
+ }
+];
