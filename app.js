@@ -876,6 +876,10 @@
 
       <div class="mt-4 space-y-3">
         ${fold(s, "sec-map", "Arrangement map", `${s.total_bars} bars${SEP}${mmss(s.length_seconds)}${SEP}${plural(s.tracks.length, "part")}${SEP}${bad.length ? esc(bad[0].label.toLowerCase() + " at " + bad[0].value + " is over the target") : "all checks pass"}`, mapBody)}
+        ${(s.makers || []).length ? fold(s, "sec-makers", "What the makers do", esc(s.makers.slice(0, 3).map(m => m.name).join(", ")) + (s.makers.length > 3 ? " and " + (s.makers.length - 3) + " more" : "") + ". One habit each, and how this song uses it.", () => `<ul class="divide-y divide-line">${s.makers.map(m => `<li class="grid gap-2 py-4 first:pt-0 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-5">
+          <a class="font-semibold hover:underline" href="#makers/${esc(m.id)}">${esc(m.name)}</a>
+          <p class="min-w-0 text-[15px] leading-relaxed"><span class="eyebrow mb-0.5 block">What they do</span>${esc(m.does)}</p>
+          <p class="take min-w-0 leading-relaxed"><span class="eyebrow mb-0.5 block">Use it here</span>${hi(m.use)}</p></li>`).join("")}</ul>${s.makers_note ? myView(s.makers_note, "mt-2") : ""}`) : ""}
         ${fold(s, "sec-lyrics", "Lyrics", plural((s.lyrics || []).length, "section") + ". Chords and notes on request.", lyrBody)}
         ${fold(s, "sec-brief", "Brief", toFill ? plural(toFill, "line") + " still to fill" : "Complete", briefBody)}
         ${(s.open || []).length ? fold(s, "sec-open", "Open questions", plural(s.open.length, "question") + ". The key comes first.", () => `<ul class="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed">${s.open.map(q => `<li>${esc(q)}</li>`).join("")}</ul>`) : ""}

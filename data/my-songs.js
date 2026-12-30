@@ -263,18 +263,17 @@ window.SR_MY_SONGS = [
    {
     "name": "Guitar, strummed",
     "family": "guitar",
-    "note": "the same guitar, strummed: D, DU, UDU",
     "regions": [
      {
       "section": "h1",
-      "label": "D, DU, UDU",
+      "label": "Strummed",
       "start": 15,
       "len": 8,
       "soft": false
      },
      {
       "section": "h2",
-      "label": "D, DU, UDU",
+      "label": "Strummed",
       "start": 37,
       "len": 8,
       "soft": false
@@ -288,7 +287,7 @@ window.SR_MY_SONGS = [
      },
      {
       "section": "h3",
-      "label": "Full strum",
+      "label": "Strummed, full",
       "start": 53,
       "len": 16,
       "soft": false
@@ -548,6 +547,39 @@ window.SR_MY_SONGS = [
    "w2",
    "w3"
   ],
+  "makers": [
+   {
+    "id": "finneas",
+    "name": "Finneas",
+    "does": "Clears space around the voice. Picks one good kick drum instead of stacking four, and lets the sub bass do the low end.",
+    "use": "Verses stay voice and one guitar. Use one soft kick, no stacked drums, and let the bass carry the low end. Mute each layer once; if your voice gets clearer, leave it out."
+   },
+   {
+    "id": "a-r-rahman",
+    "name": "A.R. Rahman",
+    "does": "Melody is the core. He checks that a tune can stand alone, and says feel matters more than knowing chords or ragas.",
+    "use": "Sing the hook with no music before you build anything. Give the flute your hook tune, not a new one."
+   },
+   {
+    "id": "yo-yo-honey-singh",
+    "name": "Yo Yo Honey Singh",
+    "does": "Builds hooks from phrases people really say. Brings a traditional instrument back with a modern twist.",
+    "use": "Your hook already is a spoken phrase: तेरी ही बातें. Keep it that plain. The flute over a modern pad and bass is the same twist."
+   },
+   {
+    "id": "max-martin",
+    "name": "Max Martin",
+    "does": "A chorus can reuse the same melody and still feel new, because the instruments, drums and voice get bigger. The sound of the words matters, not only the meaning.",
+    "use": "The final hook keeps the same tune and words. Only the layers grow: harmony voice, flute, fuller percussion."
+   },
+   {
+    "id": "rick-rubin",
+    "name": "Rick Rubin",
+    "does": "Calls himself a reducer: he strips music down to what is really needed.",
+    "use": "Eight parts is the ceiling. Before recording, try the hook with only voice, guitar and bass, and add back only what you miss."
+   }
+  ],
+  "makers_note": "What each maker does is from the sourced facts in the Makers tab. How to use it in this song is my suggestion.",
   "total_bars": 70,
   "bar_seconds": 2.376237623762376,
   "length_seconds": 166.33663366336634,
