@@ -775,24 +775,27 @@
     ${cur != null && notes[cur] ? `<p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">Stage ${cur}</span>${esc(notes[cur])}</p>` : ""}`;
   }
 
-  function songMap(s) {
+  function songMap(s, full) {
+    const W = full ? 30 : 22;
     const N = s.total_bars, rows = s.tracks.length + 2, bar = s.bar_seconds;
     const col = (start, len) => `grid-column:${start + 1}/span ${len}`;
     const stripes = s.sections.map((x, i) => `<div class="${i % 2 ? "bg-panel2/60 " : ""}border-l border-line" style="${col(x.start, x.bars)};grid-row:1/${rows + 1}"></div>`).join("");
     const heads = s.sections.map(x => `<div class="z-[1] min-w-0 px-1 py-1.5" style="${col(x.start, x.bars)};grid-row:1" data-tip="${esc(x.name + ": bars " + x.start + " to " + (x.start + x.bars - 1) + ", starts " + mmss(x.time))}">
-      <span class="block truncate text-xs font-semibold">${esc(x.name)}</span><span class="block truncate text-[11px] tabular-nums text-dim">${mmss(x.time)}</span></div>`).join("");
+      <span class="block truncate text-sm font-semibold">${esc(x.name)}</span><span class="block truncate text-xs tabular-nums text-dim">${mmss(x.time)}</span></div>`).join("");
     const lanes = s.tracks.map((t, r) => {
       const f = FAM[t.family] || FAM.melodic;
-      return `<div class="sticky left-0 z-10 flex min-w-0 items-center border-r border-t border-line bg-panel px-2 text-xs font-medium" style="grid-column:1;grid-row:${r + 2}"><span class="truncate"${t.note ? ` data-tip="${esc(t.note)}" tabindex="0"` : ""}>${esc(t.name)}</span></div>
+      return `<div class="sticky left-0 z-10 flex min-w-0 items-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium" style="grid-column:1;grid-row:${r + 2}"><span class="truncate"${t.note ? ` data-tip="${esc(t.note)}" tabindex="0"` : ""}>${esc(t.name)}</span></div>
         <div class="border-t border-line" style="grid-column:2/-1;grid-row:${r + 2}"></div>
-        ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1 ${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(t.name + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[11px] leading-4">${g.len >= 4 ? hi(g.label) : ""}</span></div>`).join("")}`;
+        ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1.5 ${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(t.name + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[13px] leading-5">${g.len * W >= 50 ? hi(g.label) : ""}</span></div>`).join("")}`;
     }).join("");
-    const energy = `<div class="sticky left-0 z-10 flex items-center border-r border-t border-line bg-panel px-2 text-xs font-medium" style="grid-column:1;grid-row:${rows}">Energy</div>
+    const energy = `<div class="sticky left-0 z-10 flex items-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium" style="grid-column:1;grid-row:${rows}">Energy</div>
       <div class="border-t border-line" style="grid-column:2/-1;grid-row:${rows}"></div>
-      ${s.sections.map(x => `<div class="z-[1] flex items-end gap-1 px-1 pb-1" style="${col(x.start, x.bars)};grid-row:${rows}" data-tip="${esc(x.name + ": energy " + x.energy + " of 10")}"><span class="block w-full rounded-sm bg-series" style="height:${x.energy * 3}px"></span><span class="text-[11px] tabular-nums leading-none text-dim">${x.energy}</span></div>`).join("")}`;
+      ${s.sections.map(x => `<div class="z-[1] flex items-end gap-1 px-1 pb-1" style="${col(x.start, x.bars)};grid-row:${rows}" data-tip="${esc(x.name + ": energy " + x.energy + " of 10")}"><span class="block w-full rounded-sm bg-series" style="height:${x.energy * 3}px"></span><span class="text-xs tabular-nums leading-none text-dim">${x.energy}</span></div>`).join("")}`;
     const fams = [...new Set(s.tracks.map(t => t.family))].filter(k => FAM[k]);
-    return `<div class="card mt-4 overflow-x-auto" tabindex="0" role="group" aria-label="Arrangement map. It scrolls sideways. The same plan is in the list below.">
-        <div class="grid" style="grid-template-columns:7.5rem repeat(${N},12px);grid-template-rows:auto repeat(${s.tracks.length},2rem) 2.75rem;min-width:max-content">
+    return `${full ? "" : `<div class="mt-4 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-dim">Swipe sideways to see the whole song.</p>
+        <button type="button" class="btn-ghost" data-act="full" data-fk="full">Open full screen</button></div>`}
+      <div class="card ${full ? "" : "mt-3 "}overflow-x-auto" tabindex="0" role="group" aria-label="Arrangement map. It scrolls sideways. The same plan is in the section list.">
+        <div class="grid" style="grid-template-columns:${full ? "9.5rem" : "8rem"} repeat(${N},${W}px);grid-template-rows:auto repeat(${s.tracks.length},${full ? "3rem" : "2.5rem"}) 3rem;min-width:max-content">
           <div class="sticky left-0 z-10 flex items-end border-r border-line bg-panel px-2 pb-1.5 text-[11px] text-dim" style="grid-column:1;grid-row:1">${N} bars</div>
           ${stripes}${heads}${lanes}${energy}
         </div>
@@ -876,9 +879,10 @@
 
       <div class="mt-4 space-y-3">
         ${fold(s, "sec-map", "Arrangement map", `${s.total_bars} bars${SEP}${mmss(s.length_seconds)}${SEP}${plural(s.tracks.length, "part")}${SEP}${bad.length ? esc(bad[0].label.toLowerCase() + " at " + bad[0].value + " is over the target") : "all checks pass"}`, mapBody)}
-        ${(s.makers || []).length ? fold(s, "sec-makers", "What the makers do", esc(s.makers.slice(0, 3).map(m => m.name).join(", ")) + (s.makers.length > 3 ? " and " + (s.makers.length - 3) + " more" : "") + ". One habit each, and how this song uses it.", () => `<ul class="divide-y divide-line">${s.makers.map(m => `<li class="grid gap-2 py-4 first:pt-0 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-5">
+        ${(s.makers || []).length ? fold(s, "sec-makers", "Research: what the makers do", esc(s.makers.slice(0, 3).map(m => m.name).join(", ")) + (s.makers.length > 3 ? " and " + (s.makers.length - 3) + " more" : "") + ". One habit each, and how this song uses it.", () => `<ul class="divide-y divide-line">${s.makers.map(m => `<li class="grid gap-2 py-4 first:pt-0 md:grid-cols-[10rem_minmax(0,1fr)_minmax(0,1fr)] md:gap-5">
           <a class="font-semibold hover:underline" href="#makers/${esc(m.id)}">${esc(m.name)}</a>
-          <p class="min-w-0 text-[15px] leading-relaxed"><span class="eyebrow mb-0.5 block">What they do</span>${esc(m.does)}</p>
+          <div class="min-w-0"><p class="text-[15px] leading-relaxed"><span class="eyebrow mb-0.5 block">What they do</span>${esc(m.does)}</p>
+            <p class="mt-1 text-xs text-dim">${(m.sources || []).length ? "Source: " + m.sources.map(x => srcLink(x[0], x[1])).join(SEP) + SEP : ""}<a class="link" href="#makers/${esc(m.id)}">All facts on ${esc(m.name)}</a></p></div>
           <p class="take min-w-0 leading-relaxed"><span class="eyebrow mb-0.5 block">Use it here</span>${hi(m.use)}</p></li>`).join("")}</ul>${s.makers_note ? myView(s.makers_note, "mt-2") : ""}`) : ""}
         ${fold(s, "sec-lyrics", "Lyrics", plural((s.lyrics || []).length, "section") + ". Chords and notes on request.", lyrBody)}
         ${fold(s, "sec-brief", "Brief", toFill ? plural(toFill, "line") + " still to fill" : "Complete", briefBody)}
@@ -887,9 +891,18 @@
       </div>`;
   }
 
+  function mapFull(s) {
+    return `<div class="fixed inset-0 z-50 flex flex-col bg-stage" role="dialog" aria-modal="true" aria-label="Arrangement map, full screen">
+      <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
+        <p class="min-w-0 truncate font-semibold">${hi(s.title_display || s.title)} <span class="font-normal text-dim">${SEP}${s.total_bars} bars${SEP}${mmss(s.length_seconds)}</span></p>
+        <button type="button" class="btn" data-act="full" data-fk="full">Close</button></div>
+      <div class="min-h-0 flex-1 overflow-auto p-3 sm:p-5">${songMap(s, true)}</div></div>`;
+  }
+  MY.forEach(s => ui.open.add("sg:" + s.slug + ":sec-makers"));
   function viewSongs() {
     const s = MY.find(x => x.slug === ui.song);
-    return s ? songPage(s) : songsHome();
+    if (!s) ui.full = false;
+    return s ? songPage(s) + (ui.full ? mapFull(s) : "") : songsHome();
   }
 
   // ---- render, routing, events --------------------------------------------------------------------
@@ -898,7 +911,9 @@
 
   function render() {
     const a = document.activeElement, fk = a && a.dataset ? a.dataset.fk : null, y = window.scrollY;
+    if (ui.tab !== "songs") ui.full = false;
     main.innerHTML = VIEWS[ui.tab]();
+    document.documentElement.style.overflow = ui.full ? "hidden" : "";
     document.getElementById("nav").innerHTML = TABS.map(t => `<a class="tab md:h-12" href="#${t[0]}"${t[0] === ui.tab ? ' aria-current="page"' : ""}>${t[1]}</a>`).join("");
     const openSong = ui.tab === "songs" && MY.find(x => x.slug === ui.song);
     document.title = (openSong ? openSong.title + " · " : "") + TABS.find(t => t[0] === ui.tab)[1] + " · Song Roadmap";
@@ -958,6 +973,7 @@
     try { h = decodeURIComponent(h); } catch (e) { /* keep the raw text */ }
     const i = h.indexOf("/"), tab = i < 0 ? h : h.slice(0, i), target = i < 0 ? "" : h.slice(i + 1);
     ui.tab = VIEWS[tab] ? tab : "path";
+    ui.full = false;
     if (ui.tab === "songs" && !target) ui.song = "";
     if (target) { goTo(target); return; }
     render();
@@ -1001,6 +1017,7 @@
     morestage: () => { ui.stageN += 8; render(); },
     region: b => { ui.region = b.dataset.id; render(); },
     kind: b => { ui.kind = b.dataset.id; render(); },
+    full: () => { ui.full = !ui.full; render(); },
     chords: () => { ui.chords = !ui.chords; render(); },
     clear: () => { ui.q = ""; ui.fStart = ""; ui.fSpread = ""; render(); },
   };
@@ -1014,6 +1031,7 @@
     const b = e.target.closest("[data-act]");
     if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b);
   });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ui.full) { ui.full = false; render(); } });
   document.addEventListener("change", e => {
     const el = e.target;
     if (el.dataset && CHG[el.dataset.chg]) CHG[el.dataset.chg](el);

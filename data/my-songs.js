@@ -552,31 +552,69 @@ window.SR_MY_SONGS = [
     "id": "finneas",
     "name": "Finneas",
     "does": "Clears space around the voice. Picks one good kick drum instead of stacking four, and lets the sub bass do the low end.",
-    "use": "Verses stay voice and one guitar. Use one soft kick, no stacked drums, and let the bass carry the low end. Mute each layer once; if your voice gets clearer, leave it out."
+    "use": "Verses stay voice and one guitar. Use one soft kick, no stacked drums, and let the bass carry the low end. Mute each layer once; if your voice gets clearer, leave it out.",
+    "sources": [
+     [
+      "Tape Op",
+      "https://tapeop.com/interviews/165/finneas-oconnell"
+     ]
+    ]
    },
    {
     "id": "a-r-rahman",
     "name": "A.R. Rahman",
     "does": "Melody is the core. He checks that a tune can stand alone, and says feel matters more than knowing chords or ragas.",
-    "use": "Sing the hook with no music before you build anything. Give the flute your hook tune, not a new one."
+    "use": "Sing the hook with no music before you build anything. Give the flute your hook tune, not a new one.",
+    "sources": [
+     [
+      "The Week",
+      "https://www.theweek.in/theweek/cover/2024/10/16/indian-music-director-a-r-rahman-interview.html"
+     ],
+     [
+      "Rolling Stone India",
+      "https://rollingstoneindia.com/the-rs-interview-ar-rahman/2/"
+     ]
+    ]
    },
    {
     "id": "yo-yo-honey-singh",
     "name": "Yo Yo Honey Singh",
-    "does": "Builds hooks from phrases people really say. Brings a traditional instrument back with a modern twist.",
-    "use": "Your hook already is a spoken phrase: तेरी ही बातें. Keep it that plain. The flute over a modern pad and bass is the same twist."
+    "does": "Writes from the people and world around him: he watches closely and takes mental notes. He sometimes brings a traditional instrument back with a modern twist.",
+    "use": "Your hook is already something a person would say: तेरी ही बातें. Keep it that plain. The flute over a modern pad and bass is the same kind of twist.",
+    "sources": [
+     [
+      "Curly Tales",
+      "https://curlytales.com/honey-singh-reveals-how-he-wrote-dope-shope-chaar-bottle-vodka-paani-paani/amp/"
+     ],
+     [
+      "FACT Magazine",
+      "https://www.factmagazines.com/uae/abu-dhabi/fact-chats-honey-singh-talks-hits-hiatus-and-homecoming/"
+     ]
+    ]
    },
    {
     "id": "max-martin",
     "name": "Max Martin",
     "does": "A chorus can reuse the same melody and still feel new, because the instruments, drums and voice get bigger. The sound of the words matters, not only the meaning.",
-    "use": "The final hook keeps the same tune and words. Only the layers grow: harmony voice, flute, fuller percussion."
+    "use": "The final hook keeps the same tune and words. Only the layers grow: harmony voice, flute, fuller percussion.",
+    "sources": [
+     [
+      "MusicRadar",
+      "https://www.musicradar.com/tutorials/music-theory-songwriting/the-verse-and-chorus-of-that-song-are-exactly-the-same-but-you-dont-really-notice-since-the-energy-of-the-chorus-is-completely-different-cracking-open-max-martins-uber-succesful-songwriting-formula"
+     ]
+    ]
    },
    {
     "id": "rick-rubin",
     "name": "Rick Rubin",
     "does": "Calls himself a reducer: he strips music down to what is really needed.",
-    "use": "Eight parts is the ceiling. Before recording, try the hook with only voice, guitar and bass, and add back only what you miss."
+    "use": "Eight parts is the ceiling. Before recording, try the hook with only voice, guitar and bass, and add back only what you miss.",
+    "sources": [
+     [
+      "CBS News",
+      "https://www.cbsnews.com/news/rick-rubin-anderson-cooper-60-minutes-interview-2023-01-15/"
+     ]
+    ]
    }
   ],
   "makers_note": "What each maker does is from the sourced facts in the Makers tab. How to use it in this song is my suggestion.",
