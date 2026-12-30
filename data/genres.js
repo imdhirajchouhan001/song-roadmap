@@ -245,8 +245,8 @@ window.SR_GENRES = {
      "Billie Eilish"
     ],
     [
-     "Royals",
-     "Lorde"
+     "Heather",
+     "Conan Gray"
     ]
    ],
    "parts": {
@@ -541,16 +541,16 @@ window.SR_GENRES = {
      "The Police"
     ],
     [
-     "Yellow",
-     "Coldplay"
+     "Dreams",
+     "Fleetwood Mac"
     ],
     [
-     "Iris",
-     "Goo Goo Dolls"
+     "Hotel California",
+     "Eagles"
     ],
     [
-     "Fix You",
-     "Coldplay"
+     "Africa",
+     "Toto"
     ]
    ],
    "parts": {
@@ -659,8 +659,8 @@ window.SR_GENRES = {
      "Soundgarden"
     ],
     [
-     "Creep",
-     "Radiohead"
+     "Man in the Box",
+     "Alice in Chains"
     ],
     [
      "Alive",
@@ -735,8 +735,8 @@ window.SR_GENRES = {
      "Jefferson Airplane"
     ],
     [
-     "Comfortably Numb",
-     "Pink Floyd"
+     "Lucy in the Sky with Diamonds",
+     "The Beatles"
     ],
     [
      "The Less I Know the Better",
@@ -1039,8 +1039,8 @@ window.SR_GENRES = {
      "Grandmaster Flash and the Furious Five"
     ],
     [
-     "Walk This Way",
-     "Run-DMC ft. Aerosmith"
+     "The Breaks",
+     "Kurtis Blow"
     ],
     [
      "Planet Rock",
@@ -1119,8 +1119,8 @@ window.SR_GENRES = {
      "Digable Planets"
     ],
     [
-     "Alright",
-     "Kendrick Lamar"
+     "Jazz (We've Got)",
+     "A Tribe Called Quest"
     ]
    ],
    "parts": {
@@ -1385,8 +1385,8 @@ window.SR_GENRES = {
      "SZA"
     ],
     [
-     "Redbone",
-     "Childish Gambino"
+     "Novacane",
+     "Frank Ocean"
     ]
    ],
    "parts": {
@@ -1605,8 +1605,8 @@ window.SR_GENRES = {
      "Kygo ft. Conrad Sewell"
     ],
     [
-     "Latch",
-     "Disclosure ft. Sam Smith"
+     "Are You with Me",
+     "Lost Frequencies"
     ],
     [
      "Cola",
@@ -3283,8 +3283,8 @@ window.SR_GENRES = {
      "Rahul Sipligunj and Kaala Bhairava"
     ],
     [
-     "Why This Kolaveri Di",
-     "Dhanush"
+     "Rowdy Baby",
+     "Dhanush and Dhee"
     ],
     [
      "Vaathi Coming",
