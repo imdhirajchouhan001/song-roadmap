@@ -20,7 +20,7 @@
 
   // ---- saved state (this browser only) and view state ----------------------------------------
   const KEY = "song-roadmap-v1";
-  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {}, kind: {}, gen: { edits: {}, added: [] } };
+  const state = { done: {}, track: "", songs: 0, seed: {}, pick: {}, kind: {}, arr: {}, gen: { edits: {}, added: [] } };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
     if (saved.done && typeof saved.done === "object") state.done = saved.done;
@@ -29,6 +29,7 @@
     if (saved.seed && typeof saved.seed === "object") state.seed = saved.seed;
     if (saved.pick && typeof saved.pick === "object") state.pick = saved.pick;
     if (saved.kind && typeof saved.kind === "object") state.kind = saved.kind;
+    if (saved.arr && typeof saved.arr === "object") state.arr = saved.arr;
     if (saved.gen && typeof saved.gen === "object") state.gen = { edits: saved.gen.edits && typeof saved.gen.edits === "object" ? saved.gen.edits : {}, added: Array.isArray(saved.gen.added) ? saved.gen.added : [] };
   } catch (e) { /* storage is blocked or holds bad data: start empty */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* not saved */ } };
@@ -804,7 +805,7 @@
   }
   buildGen();
   // song types a song's folder marks as a good fit: { genre id: [song title, why] }
-  const fitsOf = id => MY.filter(s => (s.fits || []).some(f => f.id === id)).map(s => [s.title, s.fits.find(f => f.id === id).why || ""]);
+  const fitsOf = id => MY.filter(s => (s.fits || []).some(f => f.id === id)).map(s => { const f = s.fits.find(f => f.id === id); return [s.title, f.why || "", f.fit === "try" ? "Worth a try for" : "Closest to"]; });
   function optsOf(s, t) {
     if (!t.options || !t.options.length) return null;
     const v = state.pick[pickKey(s, t)];
@@ -839,17 +840,25 @@
     state.kind[s.slug] = id;
     save();
   }
+  const FIT_TAG = { close: "Closest to your song", try: "Worth a try" };
+  function typeOptions(s) {
+    const g = curType(s), fits = (s.fits || []).filter(f => GEN.genres.some(x => x.id === f.id)), lvl = id => (fits.find(f => f.id === id) || {}).fit;
+    const opt = (x, top) => `<option value="${esc(x.id)}"${x === g && (top || !lvl(x.id)) ? " selected" : ""}>${esc(x.name)}${lvl(x.id) ? " · " + FIT_TAG[lvl(x.id)] : ""}</option>`;
+    const top = k => { const l = fits.filter(f => f.fit === k); return l.length ? `<optgroup label="${FIT_TAG[k]}">${l.map(f => opt(GEN.genres.find(x => x.id === f.id), true)).join("")}</optgroup>` : ""; };
+    return `${g ? "" : '<option value="custom" selected>Your own mix</option>'}${top("close")}${top("try")}${GEN.families.map(f => `<optgroup label="${esc(f.name)}">${GEN.genres.filter(x => x.fam === f.id).map(x => opt(x)).join("")}</optgroup>`).join("")}`;
+  }
   function typePicker(s) {
     if (!GEN.genres.length) return "";
     const g = curType(s), off = g && (s.bpm < g.bpm[0] || s.bpm > g.bpm[1]);
     return `<div class="rounded-xl border border-line bg-panel2/50 p-4">
       <div class="grid gap-2 md:grid-cols-[9rem_minmax(0,17rem)_minmax(0,1fr)] md:items-center md:gap-4">
         <label class="font-semibold" for="song-type">Song type</label>
-        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${g ? "" : '<option value="custom" selected>Your own mix</option>'}${(s.fits || []).length ? `<optgroup label="Fits this song">${s.fits.map(f => GEN.genres.find(x => x.id === f.id)).filter(Boolean).map(x => `<option value="${esc(x.id)}"${x === g ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>` : ""}${GEN.families.map(f => `<optgroup label="${esc(f.name)}">${GEN.genres.filter(x => x.fam === f.id).map(x => `<option value="${esc(x.id)}"${x === g && !(s.fits || []).some(f => f.id === x.id) ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <select id="song-type" class="field" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type">${typeOptions(s)}</select>
         <p class="text-sm text-dim">${GEN.genres.length} types in ${GEN.families.length} families. Pick one and every part below changes to match. <a class="link" href="#songs/types">See them all on one page</a>.</p></div>
       ${g ? `<dl class="kv mt-3 text-[15px]"><div><dt>Sounds like</dt><dd>${genreSongs(g)}</dd></div>
         <div><dt>They use</dt><dd>${esc(g.use)}</dd></div>
         <div><dt>Tempo</dt><dd>Usually ${g.bpm[0]} to ${g.bpm[1]} BPM. ${off ? `<span class="pill pill-gate align-middle">Your song is at ${esc(s.bpm)} BPM</span>` : `Your song, at ${esc(s.bpm)} BPM, sits inside that.`}</dd></div>
+        ${(s.fits || []).some(f => f.id === g.id) ? `<div><dt>For your song</dt><dd><span class="pill align-middle">${FIT_TAG[s.fits.find(f => f.id === g.id).fit]}</span> ${esc(s.fits.find(f => f.id === g.id).why || "")}</dd></div>` : ""}
         <div><dt>In Logic</dt><dd>${esc(logicLine(g))}</dd></div></dl>` : `<p class="mt-3 text-sm text-dim">You changed single parts, so this is your own mix. Pick a type to start again from it.</p>`}
     </div>`;
   }
@@ -866,6 +875,24 @@
       <p class="take mt-3 leading-relaxed"><span class="eyebrow mr-2">In Logic Pro</span>Press Y to open the Library and O to open the loops. Apple lists 5,953 patches, 13,552 loops and 3,556 Alchemy presets; your own Loop browser showed 35,532 items on 30 December 2026. So each choice above has many versions to try. More sounds download from Logic Pro, Sound Library. ${srcLink("Apple, Logic Pro specs", "https://www.apple.com/logic-pro/specs/")}. The counts can differ in your version.</p>`;
   }
 
+  // chart edits: each box (one part in one section) can be set to on, soft or off; saved in this browser
+  const cellKey = (s, t, x) => s.slug + ":" + t.id + ":" + x.id;
+  const hasEdits = s => Object.keys(state.arr).some(k => k.startsWith(s.slug + ":"));
+  function cellState(s, t, x) {
+    const v = state.arr[cellKey(s, t, x)];
+    if (v) return v;
+    const own = t.regions.filter(g => g.section === x.id);
+    return !own.length ? "off" : own.every(g => g.soft) ? "soft" : "on";
+  }
+  function regionsOf(s, t) {
+    return s.sections.flatMap(x => {
+      const v = state.arr[cellKey(s, t, x)];
+      if (!v) return t.regions.filter(g => g.section === x.id);
+      return v === "off" ? [] : [{ section: x.id, start: x.start, len: x.bars, soft: v === "soft", label: v === "soft" ? "Soft" : "On" }];
+    });
+  }
+  const CELL_NEXT = { off: "on", on: "soft", soft: "off" }, CELL_SAY = { off: "not playing", on: "playing", soft: "playing softly" };
+
   function songMap(s, full) {
     const W = full ? 30 : 22;
     const N = s.total_bars, rows = s.tracks.length + 2, bar = s.bar_seconds;
@@ -881,14 +908,15 @@
         : `<span class="truncate">${esc(t.name)}</span>`;
       return `<div class="sticky left-0 z-10 flex min-w-0 flex-col justify-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium leading-tight" style="grid-column:1;grid-row:${r + 2}">${cell}</div>
         <div class="border-t border-line" style="grid-column:2/-1;grid-row:${r + 2}"></div>
-        ${t.regions.map(g => `<div class="z-[1] my-1 flex min-w-0 items-center rounded border px-1.5 ${out ? "opacity-25 " : ""}${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(nm + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[13px] leading-5">${g.len * W >= 50 ? hi(g.label) : ""}</span></div>`).join("")}`;
+        ${t.id ? s.sections.map(x => { const st = cellState(s, t, x); return `<button type="button" class="z-[1] cursor-pointer hover:bg-accent/10" style="${col(x.start, x.bars)};grid-row:${r + 2}" data-act="cell" data-k="${esc(cellKey(s, t, x))}" data-v="${CELL_NEXT[st]}" data-fk="cell-${full ? "f-" : ""}${esc(t.id)}-${esc(x.id)}" aria-label="${esc((t.role || t.name) + " in " + x.name + ": " + CELL_SAY[st] + ". Press to change.")}"></button>`; }).join("") : ""}
+        ${regionsOf(s, t).map(g => `<div class="pointer-events-none z-[2] my-1 flex min-w-0 items-center rounded border px-1.5 ${out ? "opacity-25 " : ""}${f[g.soft ? 1 : 0]}${g.soft ? " border-dashed" : ""}" style="${col(g.start, g.len)};grid-row:${r + 2}" data-tip="${esc(nm + ": " + g.label + (g.soft ? " (soft)" : "") + ", bars " + g.start + " to " + (g.start + g.len - 1))}"><span class="truncate text-[13px] leading-5">${g.len * W >= 50 ? hi(g.label) : ""}</span></div>`).join("")}`;
     }).join("");
     const energy = `<div class="sticky left-0 z-10 flex items-center border-r border-t border-line bg-panel px-2 text-[13px] font-medium" style="grid-column:1;grid-row:${rows}">Energy</div>
       <div class="border-t border-line" style="grid-column:2/-1;grid-row:${rows}"></div>
       ${s.sections.map(x => `<div class="z-[1] flex items-end gap-1 px-1 pb-1" style="${col(x.start, x.bars)};grid-row:${rows}" data-tip="${esc(x.name + ": energy " + x.energy + " of 10")}"><span class="block w-full rounded-sm bg-series" style="height:${x.energy * 3}px"></span><span class="text-xs tabular-nums leading-none text-dim">${x.energy}</span></div>`).join("")}`;
     const fams = [...new Set(s.tracks.map(t => t.family))].filter(k => FAM[k]);
-    return `${full ? "" : `<div class="mt-4 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-dim">Tap a part’s name to swap its sound. Swipe sideways to see the whole song.</p>
-        <button type="button" class="btn-ghost" data-act="full" data-fk="full">Open full screen</button></div>`}
+    return `${full ? "" : `<div class="mt-4 flex flex-wrap items-center justify-between gap-2"><p class="text-sm text-dim">Tap a part’s name to swap its sound. Tap a box to turn that part on, soft or off there. Swipe sideways to see the whole song.</p>
+        <span class="flex flex-wrap gap-2">${hasEdits(s) ? `<button type="button" class="btn-ghost" data-act="cellreset" data-id="${esc(s.slug)}" data-fk="cellreset">Undo my chart changes</button>` : ""}<button type="button" class="btn-ghost" data-act="full" data-fk="full">Open full screen</button></span></div>`}
       <div class="card ${full ? "" : "mt-3 "}overflow-x-auto" tabindex="0" role="group" aria-label="Arrangement map. It scrolls sideways. The same plan is in the section list.">
         <div class="grid" style="grid-template-columns:${full ? "13rem" : "10.5rem"} repeat(${N},${W}px);grid-template-rows:auto repeat(${s.tracks.length},3.25rem) 3rem;min-width:max-content">
           <div class="sticky left-0 z-10 flex items-end border-r border-line bg-panel px-2 pb-1.5 text-[11px] text-dim" style="grid-column:1;grid-row:1">${N} bars</div>
@@ -1002,7 +1030,7 @@
       return `<h2 class="h2 mt-8">${esc(f.name)} <span class="text-sm font-normal text-dim">${list.length}</span></h2>
         <ul class="card mt-3 divide-y divide-line">${list.map(x => (ui.gedit === x.id ? genreForm(x) : `<li id="type-${esc(x.id)}" class="grid gap-3 p-4 sm:px-5 lg:grid-cols-[12rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-5">
           <div><p class="font-semibold">${esc(x.name)}${x.edited ? ' <span class="pill pill-mine align-middle">Edited</span>' : ""}</p><p class="text-xs tabular-nums text-dim">${x.bpm[0]} to ${x.bpm[1]} BPM</p><p class="mt-1 text-xs text-dim">${esc(logicLine(x))}</p>
-            ${fitsOf(x.id).map(f => `<p class="take mt-2 !py-1.5 text-xs leading-snug"><span class="inline-flex items-center gap-1 font-semibold text-good">${I.check}Fits ${esc(f[0])}</span>${f[1] ? `<span class="mt-0.5 block">${esc(f[1])}</span>` : ""}</p>`).join("")}
+            ${fitsOf(x.id).map(f => `<p class="take mt-2 !py-1.5 text-xs leading-snug"><span class="inline-flex items-center gap-1 font-semibold text-good">${I.check}${f[2]} ${esc(f[0])}</span>${f[1] ? `<span class="mt-0.5 block">${esc(f[1])}</span>` : ""}</p>`).join("")}
             <button type="button" class="btn-mini mt-2" data-act="gedit" data-id="${esc(x.id)}" data-fk="ge-${esc(x.id)}">Edit</button></div>
           <div class="min-w-0"><p class="eyebrow">They use</p><p class="mt-0.5 text-[15px] leading-relaxed">${esc(x.use)}</p>
             <dl class="mt-2 grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">${Object.keys(GEN.roles).map(k => `<dt class="text-dim">${esc(GEN.roles[k])}</dt><dd class="${x.parts[k] ? "" : "text-dim"}">${esc(x.parts[k] || "Left out")}</dd>`).join("")}</dl></div>
@@ -1051,8 +1079,12 @@
     return `<div class="fixed inset-0 z-50 flex flex-col bg-stage" role="dialog" aria-modal="true" aria-label="Arrangement map, full screen">
       <div class="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5">
         <p class="min-w-0 truncate font-semibold">${hi(s.title_display || s.title)} <span class="font-normal text-dim">${SEP}${s.total_bars} bars${SEP}${mmss(s.length_seconds)}</span></p>
-        <button type="button" class="btn" data-act="full" data-fk="full">Close</button></div>
-      <div class="min-h-0 flex-1 overflow-auto p-3 sm:p-5">${songMap(s, true)}</div></div>`;
+        <span class="flex shrink-0 gap-2">${hasEdits(s) ? `<button type="button" class="btn-ghost" data-act="cellreset" data-id="${esc(s.slug)}" data-fk="cellreset-f">Undo my chart changes</button>` : ""}<button type="button" class="btn" data-act="full" data-fk="full">Close</button></span></div>
+      <div class="min-h-0 flex-1 overflow-auto p-3 sm:p-5">
+        <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2"><label class="text-sm font-semibold" for="song-type-f">Song type</label>
+          <select id="song-type-f" class="field w-auto max-w-full" data-chg="kind" data-song="${esc(s.slug)}" data-fk="song-type-f">${typeOptions(s)}</select>
+          <span class="text-sm text-dim">Tap a part’s name to swap its sound. Tap a box to turn that part on, soft or off there.</span></div>
+        ${songMap(s, true)}</div></div>`;
   }
   MY.forEach(s => ui.open.add("sg:" + s.slug + ":sec-makers"));
   function viewSongs() {
@@ -1175,6 +1207,8 @@
     region: b => { ui.region = b.dataset.id; render(); },
     kind: b => { ui.kind = b.dataset.id; render(); },
     full: () => { ui.full = !ui.full; render(); },
+    cell: b => { state.arr[b.dataset.k] = b.dataset.v; save(); render(); },
+    cellreset: b => { Object.keys(state.arr).forEach(k => { if (k.startsWith(b.dataset.id + ":")) delete state.arr[k]; }); save(); render(); },
     gfam: b => { ui.gfam = b.dataset.id; render(); },
     gedit: b => { ui.gedit = b.dataset.id; render(); const el = document.getElementById("gf-name"); if (el) el.focus(); },
     gcancel: () => { ui.gedit = ""; render(); },

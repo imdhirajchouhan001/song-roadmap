@@ -924,19 +924,43 @@ window.SR_MY_SONGS = [
   "fits": [
    {
     "id": "indie-hindi",
-    "why": "Soft Hindi words, one guitar, voice up close. 101 BPM is inside its range."
+    "why": "Soft Hindi words, one guitar, voice up close. 101 BPM is inside its range.",
+    "fit": "close"
    },
    {
     "id": "acoustic-pop",
-    "why": "The same song with a light band: bass, soft percussion and a pad."
+    "why": "The same song with a light band: bass, soft percussion and a pad.",
+    "fit": "close"
    },
    {
     "id": "singer-songwriter",
-    "why": "Voice and one instrument. The words lead."
+    "why": "Voice and one instrument. The words lead.",
+    "fit": "close"
    },
    {
     "id": "bollywood-romantic",
-    "why": "A bigger, more filmi version with strings. It usually runs a little slower than 101 BPM."
+    "why": "A bigger, more filmi version with strings. It usually runs a little slower than 101 BPM.",
+    "fit": "try"
+   },
+   {
+    "id": "bedroom-pop",
+    "fit": "try",
+    "why": "Your voice very close and quiet over a soft, small beat."
+   },
+   {
+    "id": "piano-ballad",
+    "fit": "try",
+    "why": "The same tune on piano in place of guitar. Slower and more serious."
+   },
+   {
+    "id": "coke-studio",
+    "fit": "try",
+    "why": "Keep the guitar and add one Indian colour, like a sarangi or rubab line."
+   },
+   {
+    "id": "ghazal",
+    "fit": "try",
+    "why": "Harmonium and tabla. It needs a slower tempo than 101 BPM."
    }
   ],
   "total_bars": 70,
